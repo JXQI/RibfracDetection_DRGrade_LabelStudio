@@ -12,6 +12,13 @@
 论文：  
 代码：  
 运行方式：  
+检测微动脉瘤：  
+python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma.py<br>
+检测所有病灶：  
+python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_DDRALL.py<br>
+仅仅检测有分类标注的检测数据集：  
+python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma_ImageCls.py<br>
+
   
   
 2.2 眼底图像分级  
