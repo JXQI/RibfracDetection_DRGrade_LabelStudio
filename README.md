@@ -20,9 +20,21 @@ python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson
 python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma_ImageCls.py<br>
 
   
-  
-2.2 眼底图像分级  
+2.2 眼底图像分级-检测模型+Dpformer<br>
 代码：  
-运行方式：
+运行方式：  
+
+
+
+2.3 眼底图像分级-分类模型热图+Transformer<br>
+代码：DRClassifiar<br>
+运行方式：  
+python tools/train_transfomer_union.py ./configs/fcos_all_patchscores.json
+单独ResNet50分类：  
+python tools/train_model_cnn.py ./configs/resnet50_vit_cnn_224.py<br>
+ResNet50热图结合Transformer分类：  
+python tools/train_model_union.py ./configs/resnet50_vit_union_224.py<br>
+
+
 
 
