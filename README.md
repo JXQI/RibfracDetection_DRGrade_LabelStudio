@@ -1,8 +1,8 @@
 #   相关工作介绍
 ## 1.骨折检测相关：  
-*代码：*medicaldetectiontoolkit  
-*数据集：*  
-*论文：*
+*代码*:medicaldetectiontoolkit  
+*数据集*:  
+*论文*:
 
 
 
