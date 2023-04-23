@@ -2,7 +2,7 @@
 ## 1.骨折检测相关：  
 代码:medicaldetectiontoolkit  
 数据集:  
-论文:`[用于CT图像细小骨折检测的全局注意力多任务网络方法](https://docs.qq.com/pdf/DYXpXdlJIaktMWHVR?)`
+论文:[用于CT图像细小骨折检测的全局注意力多任务网络方法](https://docs.qq.com/pdf/DYXpXdlJIaktMWHVR?)
 
 
 
