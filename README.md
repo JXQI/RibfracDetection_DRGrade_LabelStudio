@@ -37,5 +37,10 @@ ResNet50热图结合Transformer分类:<br>
 `python tools/train_model_union.py ./configs/resnet50_vit_union_224.py`<br>
 
 
+### 2.4 中日友好医学相关<br>
+代码:Sino-JapaneseFriendshipHospital<br>
+
+
+
 
 
