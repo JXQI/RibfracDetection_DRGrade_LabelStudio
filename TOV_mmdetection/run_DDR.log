@@ -1,0 +1,1265 @@
+2022-03-07 11:45:48,374 - mmdet - INFO - Environment info:
+------------------------------------------------------------
+sys.platform: linux
+Python: 3.7.10 (default, Feb 26 2021, 18:47:35) [GCC 7.3.0]
+CUDA available: True
+GPU 0: NVIDIA GeForce GTX 1080 Ti
+CUDA_HOME: /usr/local/cuda
+NVCC: Build cuda_11.1.TC455_06.29069683_0
+GCC: gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0
+PyTorch: 1.7.1
+PyTorch compiling details: PyTorch built with:
+  - GCC 7.3
+  - C++ Version: 201402
+  - Intel(R) Math Kernel Library Version 2020.0.2 Product Build 20200624 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v1.6.0 (Git Hash 5ef631a030a6f73131c77892041042805a06064f)
+  - OpenMP 201511 (a.k.a. OpenMP 4.5)
+  - NNPACK is enabled
+  - CPU capability usage: AVX2
+  - CUDA Runtime 9.2
+  - NVCC architecture flags: -gencode;arch=compute_37,code=sm_37;-gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_61,code=sm_61;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_37,code=compute_37
+  - CuDNN 7.6.3
+  - Magma 2.5.2
+  - Build settings: BLAS=MKL, BUILD_TYPE=Release, CXX_FLAGS= -Wno-deprecated -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -fopenmp -DNDEBUG -DUSE_FBGEMM -DUSE_QNNPACK -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DUSE_VULKAN_WRAPPER -O2 -fPIC -Wno-narrowing -Wall -Wextra -Werror=return-type -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-sign-compare -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -Wno-unused-result -Wno-unused-local-typedefs -Wno-strict-overflow -Wno-strict-aliasing -Wno-error=deprecated-declarations -Wno-stringop-overflow -Wno-psabi -Wno-error=pedantic -Wno-error=redundant-decls -Wno-error=old-style-cast -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, USE_CUDA=ON, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=ON, USE_NNPACK=ON, USE_OPENMP=ON, 
+
+TorchVision: 0.8.2
+OpenCV: 4.1.2
+MMCV: 1.3.9
+MMCV Compiler: GCC 7.3
+MMCV CUDA Compiler: 9.2
+MMDetection: 2.13.0+2a8010d
+------------------------------------------------------------
+
+2022-03-07 11:45:48,687 - mmdet - INFO - Distributed training: False
+2022-03-07 11:45:48,990 - mmdet - INFO - Config:
+model = dict(
+    type='MaskRCNN',
+    pretrained='torchvision://resnet50',
+    backbone=dict(
+        type='ResNet',
+        depth=50,
+        num_stages=4,
+        out_indices=(0, 1, 2, 3),
+        frozen_stages=1,
+        norm_cfg=dict(type='BN', requires_grad=True),
+        norm_eval=True,
+        style='pytorch'),
+    neck=dict(
+        type='FPN',
+        in_channels=[256, 512, 1024, 2048],
+        out_channels=256,
+        num_outs=5),
+    rpn_head=dict(
+        type='RPNHead',
+        in_channels=256,
+        feat_channels=256,
+        anchor_generator=dict(
+            type='AnchorGenerator',
+            scales=[2],
+            ratios=[0.5, 1.0, 2.0],
+            strides=[4, 8, 16, 32, 64]),
+        bbox_coder=dict(
+            type='DeltaXYWHBBoxCoder',
+            target_means=[0.0, 0.0, 0.0, 0.0],
+            target_stds=[1.0, 1.0, 1.0, 1.0]),
+        loss_cls=dict(
+            type='CrossEntropyLoss', use_sigmoid=True, loss_weight=1.0),
+        loss_bbox=dict(type='L1Loss', loss_weight=1.0)),
+    roi_head=dict(
+        type='StandardRoIHead',
+        bbox_roi_extractor=dict(
+            type='SingleRoIExtractor',
+            roi_layer=dict(type='RoIAlign', output_size=7, sampling_ratio=0),
+            out_channels=256,
+            featmap_strides=[4, 8, 16, 32]),
+        bbox_head=dict(
+            type='Shared2FCBBoxHead',
+            in_channels=256,
+            fc_out_channels=1024,
+            roi_feat_size=7,
+            num_classes=1,
+            bbox_coder=dict(
+                type='DeltaXYWHBBoxCoder',
+                target_means=[0.0, 0.0, 0.0, 0.0],
+                target_stds=[0.1, 0.1, 0.2, 0.2]),
+            reg_class_agnostic=False,
+            loss_cls=dict(
+                type='CrossEntropyLoss', use_sigmoid=False, loss_weight=1.0),
+            loss_bbox=dict(type='L1Loss', loss_weight=1.0)),
+        mask_roi_extractor=dict(
+            type='SingleRoIExtractor',
+            roi_layer=dict(type='RoIAlign', output_size=14, sampling_ratio=0),
+            out_channels=256,
+            featmap_strides=[4, 8, 16, 32]),
+        mask_head=dict(
+            type='FCNMaskHead',
+            num_convs=4,
+            in_channels=256,
+            conv_out_channels=256,
+            num_classes=1,
+            loss_mask=dict(
+                type='CrossEntropyLoss', use_mask=True, loss_weight=1.0))),
+    train_cfg=dict(
+        rpn=dict(
+            assigner=dict(
+                type='MaxIoUAssigner',
+                pos_iou_thr=0.5,
+                neg_iou_thr=0.3,
+                min_pos_iou=0.3,
+                match_low_quality=True,
+                ignore_iof_thr=-1),
+            sampler=dict(
+                type='RandomSampler',
+                num=256,
+                pos_fraction=0.5,
+                neg_pos_ub=-1,
+                add_gt_as_proposals=False),
+            allowed_border=-1,
+            pos_weight=-1,
+            debug=False),
+        rpn_proposal=dict(
+            nms_pre=2000,
+            max_per_img=1000,
+            nms=dict(type='nms', iou_threshold=0.7),
+            min_bbox_size=0),
+        rcnn=dict(
+            assigner=dict(
+                type='MaxIoUAssigner',
+                pos_iou_thr=0.5,
+                neg_iou_thr=0.5,
+                min_pos_iou=0.5,
+                match_low_quality=True,
+                ignore_iof_thr=-1),
+            sampler=dict(
+                type='RandomSampler',
+                num=512,
+                pos_fraction=0.25,
+                neg_pos_ub=-1,
+                add_gt_as_proposals=True),
+            mask_size=28,
+            pos_weight=-1,
+            debug=False)),
+    test_cfg=dict(
+        rpn=dict(
+            nms_pre=1000,
+            max_per_img=1000,
+            nms=dict(type='nms', iou_threshold=0.7),
+            min_bbox_size=0),
+        rcnn=dict(
+            score_thr=0.05,
+            nms=dict(type='nms', iou_threshold=0.5),
+            max_per_img=200,
+            mask_thr_binary=0.5)))
+dataset_type = 'CocoFmtDataset'
+data_root = 'data/DDR/'
+size = (640, 640)
+overlap = (100, 100)
+img_norm_cfg = dict(
+    mean=[123.675, 116.28, 103.53], std=[58.395, 57.12, 57.375], to_rgb=True)
+train_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(type='LoadAnnotations', with_bbox=True, with_mask=True),
+    dict(type='Resize', scale_factor=[1.0], keep_ratio=True),
+    dict(type='RandomFlip', flip_ratio=0.5),
+    dict(
+        type='Normalize',
+        mean=[123.675, 116.28, 103.53],
+        std=[58.395, 57.12, 57.375],
+        to_rgb=True),
+    dict(type='Pad', size_divisor=32),
+    dict(type='DefaultFormatBundle'),
+    dict(
+        type='Collect',
+        keys=['img', 'gt_bboxes', 'gt_labels', 'gt_bboxes_ignore', 'gt_masks'])
+]
+test_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(
+        type='MultiScaleFlipAug',
+        scale_factor=[1.0],
+        flip=False,
+        transforms=[
+            dict(type='Resize', keep_ratio=True),
+            dict(type='RandomFlip'),
+            dict(
+                type='Normalize',
+                mean=[123.675, 116.28, 103.53],
+                std=[58.395, 57.12, 57.375],
+                to_rgb=True),
+            dict(type='Pad', size_divisor=32),
+            dict(type='ImageToTensor', keys=['img']),
+            dict(type='Collect', keys=['img'])
+        ])
+]
+data = dict(
+    samples_per_gpu=4,
+    workers_per_gpu=1,
+    train=dict(
+        type='CocoFmtDataset',
+        ann_file='data/DDR/train_sub01.json',
+        img_prefix='data/DDR/train/image/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='LoadAnnotations', with_bbox=True, with_mask=True),
+            dict(type='Resize', scale_factor=[1.0], keep_ratio=True),
+            dict(type='RandomFlip', flip_ratio=0.5),
+            dict(
+                type='Normalize',
+                mean=[123.675, 116.28, 103.53],
+                std=[58.395, 57.12, 57.375],
+                to_rgb=True),
+            dict(type='Pad', size_divisor=32),
+            dict(type='DefaultFormatBundle'),
+            dict(
+                type='Collect',
+                keys=[
+                    'img', 'gt_bboxes', 'gt_labels', 'gt_bboxes_ignore',
+                    'gt_masks'
+                ])
+        ],
+        corner_kwargs=dict(
+            max_tile_size=(640, 640),
+            tile_overlap=(100, 100),
+            area_keep_ratio=0.3,
+            size_th=2,
+            area_th=4)),
+    val=dict(
+        type='CocoFmtDataset',
+        ann_file='data/DDR/valid_sub01.json',
+        img_prefix='data/DDR/valid/image/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                type='MultiScaleFlipAug',
+                scale_factor=[1.0],
+                flip=False,
+                transforms=[
+                    dict(type='Resize', keep_ratio=True),
+                    dict(type='RandomFlip'),
+                    dict(
+                        type='Normalize',
+                        mean=[123.675, 116.28, 103.53],
+                        std=[58.395, 57.12, 57.375],
+                        to_rgb=True),
+                    dict(type='Pad', size_divisor=32),
+                    dict(type='ImageToTensor', keys=['img']),
+                    dict(type='Collect', keys=['img'])
+                ])
+        ]),
+    test=dict(
+        type='CocoFmtDataset',
+        ann_file='data/DDR/valid_sub01.json',
+        img_prefix='data/DDR/valid/image/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                type='MultiScaleFlipAug',
+                scale_factor=[1.0],
+                flip=False,
+                transforms=[
+                    dict(type='Resize', keep_ratio=True),
+                    dict(type='RandomFlip'),
+                    dict(
+                        type='Normalize',
+                        mean=[123.675, 116.28, 103.53],
+                        std=[58.395, 57.12, 57.375],
+                        to_rgb=True),
+                    dict(type='Pad', size_divisor=32),
+                    dict(type='ImageToTensor', keys=['img']),
+                    dict(type='Collect', keys=['img'])
+                ])
+        ]))
+check = dict(stop_while_nan=True)
+evaluation = dict(
+    interval=1,
+    metric=['bbox', 'segm'],
+    iou_thrs=[0.25, 0.5, 0.75],
+    proposal_nums=[1000],
+    cocofmt_kwargs=dict(
+        ignore_uncertain=True,
+        use_ignore_attr=True,
+        use_iod_for_ignore=True,
+        iod_th_of_iou_f='lambda iou: iou',
+        cocofmt_param=dict(evaluate_standard='tiny')))
+optimizer = dict(type='SGD', lr=0.02, momentum=0.9, weight_decay=0.0001)
+optimizer_config = dict(grad_clip=None)
+lr_config = dict(
+    policy='step',
+    warmup='linear',
+    warmup_iters=500,
+    warmup_ratio=0.001,
+    step=[16, 22])
+runner = dict(type='EpochBasedRunner', max_epochs=24)
+checkpoint_config = dict(interval=3)
+log_config = dict(interval=50, hooks=[dict(type='TextLoggerHook')])
+custom_hooks = [dict(type='NumClassCheckHook')]
+dist_params = dict(backend='nccl')
+log_level = 'INFO'
+load_from = None
+resume_from = None
+workflow = [('train', 1)]
+work_dir = './work_dirs/mask_rcnn_r50_fpn_2x_DDRMa_Albu'
+gpu_ids = range(0, 1)
+
+/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/backbones/resnet.py:400: UserWarning: DeprecationWarning: pretrained is a deprecated, please use "init_cfg" instead
+  warnings.warn('DeprecationWarning: pretrained is a deprecated, '
+2022-03-07 11:45:49,312 - mmcv - INFO - load model from: torchvision://resnet50
+2022-03-07 11:45:49,312 - mmcv - INFO - Use load_from_torchvision loader
+2022-03-07 11:45:49,471 - mmcv - WARNING - The model and loaded state dict do not match exactly
+
+unexpected key in source state_dict: fc.weight, fc.bias
+
+2022-03-07 11:45:51,611 - mmdet - INFO - Start running, host: victoria@victoria-pc, work_dir: /HDD-8T/jinxiaoqiang/TOV_mmdetection/work_dirs/mask_rcnn_r50_fpn_2x_DDRMa_Albu
+2022-03-07 11:45:51,611 - mmdet - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) StepLrUpdaterHook                  
+(NORMAL      ) CheckpointHook                     
+(NORMAL      ) EvalHook                           
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) StepLrUpdaterHook                  
+(NORMAL      ) EvalHook                           
+(NORMAL      ) NumClassCheckHook                  
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) StepLrUpdaterHook                  
+(NORMAL      ) EvalHook                           
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_train_iter:
+(ABOVE_NORMAL) OptimizerHook                      
+(NORMAL      ) CheckpointHook                     
+(NORMAL      ) EvalHook                           
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) CheckpointHook                     
+(NORMAL      ) EvalHook                           
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_val_epoch:
+(NORMAL      ) NumClassCheckHook                  
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_val_iter:
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_val_epoch:
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+after_run:
+(NORMAL      ) EvalHook                           
+ -------------------- 
+2022-03-07 11:45:51,611 - mmdet - INFO - workflow: [('train', 1)], max: 24 epochs
+load corner dataset json file from data/DDR/corner/train_sub01_corner_w640h640ow100oh100.json
+loading annotations into memory...
+Done (t=0.10s)
+creating index...
+index created!
+valid image count:  1869
+loading annotations into memory...
+Done (t=0.01s)
+creating index...
+index created!
+Traceback (most recent call last):
+  File "./tools/train.py", line 188, in <module>
+    main()
+  File "./tools/train.py", line 184, in main
+    meta=meta)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/apis/train.py", line 170, in train_detector
+    runner.run(data_loaders, cfg.workflow)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/epoch_based_runner.py", line 127, in run
+    epoch_runner(data_loaders[i], **kwargs)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/epoch_based_runner.py", line 51, in train
+    self.call_hook('after_train_iter')
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/base_runner.py", line 307, in call_hook
+    getattr(hook, fn_name)(self)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/hooks/optimizer.py", line 43, in after_train_iter
+    runner.optimizer.step()
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/torch/autograd/grad_mode.py", line 26, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/torch/optim/sgd.py", line 106, in step
+    buf.mul_(momentum).add_(d_p, alpha=1 - dampening)
+KeyboardInterrupt
+2022-03-07 11:46:31,949 - mmdet - INFO - Environment info:
+------------------------------------------------------------
+sys.platform: linux
+Python: 3.7.10 (default, Feb 26 2021, 18:47:35) [GCC 7.3.0]
+CUDA available: True
+GPU 0: NVIDIA GeForce GTX 1080 Ti
+CUDA_HOME: /usr/local/cuda
+NVCC: Build cuda_11.1.TC455_06.29069683_0
+GCC: gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0
+PyTorch: 1.7.1
+PyTorch compiling details: PyTorch built with:
+  - GCC 7.3
+  - C++ Version: 201402
+  - Intel(R) Math Kernel Library Version 2020.0.2 Product Build 20200624 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v1.6.0 (Git Hash 5ef631a030a6f73131c77892041042805a06064f)
+  - OpenMP 201511 (a.k.a. OpenMP 4.5)
+  - NNPACK is enabled
+  - CPU capability usage: AVX2
+  - CUDA Runtime 9.2
+  - NVCC architecture flags: -gencode;arch=compute_37,code=sm_37;-gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_61,code=sm_61;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_37,code=compute_37
+  - CuDNN 7.6.3
+  - Magma 2.5.2
+  - Build settings: BLAS=MKL, BUILD_TYPE=Release, CXX_FLAGS= -Wno-deprecated -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -fopenmp -DNDEBUG -DUSE_FBGEMM -DUSE_QNNPACK -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DUSE_VULKAN_WRAPPER -O2 -fPIC -Wno-narrowing -Wall -Wextra -Werror=return-type -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-sign-compare -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -Wno-unused-result -Wno-unused-local-typedefs -Wno-strict-overflow -Wno-strict-aliasing -Wno-error=deprecated-declarations -Wno-stringop-overflow -Wno-psabi -Wno-error=pedantic -Wno-error=redundant-decls -Wno-error=old-style-cast -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, USE_CUDA=ON, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=ON, USE_NNPACK=ON, USE_OPENMP=ON, 
+
+TorchVision: 0.8.2
+OpenCV: 4.1.2
+MMCV: 1.3.9
+MMCV Compiler: GCC 7.3
+MMCV CUDA Compiler: 9.2
+MMDetection: 2.13.0+2a8010d
+------------------------------------------------------------
+
+2022-03-07 11:46:32,241 - mmdet - INFO - Distributed training: False
+2022-03-07 11:46:32,524 - mmdet - INFO - Config:
+model = dict(
+    type='MaskRCNN',
+    pretrained='torchvision://resnet50',
+    backbone=dict(
+        type='ResNet',
+        depth=50,
+        num_stages=4,
+        out_indices=(0, 1, 2, 3),
+        frozen_stages=1,
+        norm_cfg=dict(type='BN', requires_grad=True),
+        norm_eval=True,
+        style='pytorch'),
+    neck=dict(
+        type='FPN',
+        in_channels=[256, 512, 1024, 2048],
+        out_channels=256,
+        num_outs=5),
+    rpn_head=dict(
+        type='RPNHead',
+        in_channels=256,
+        feat_channels=256,
+        anchor_generator=dict(
+            type='AnchorGenerator',
+            scales=[2],
+            ratios=[0.5, 1.0, 2.0],
+            strides=[4, 8, 16, 32, 64]),
+        bbox_coder=dict(
+            type='DeltaXYWHBBoxCoder',
+            target_means=[0.0, 0.0, 0.0, 0.0],
+            target_stds=[1.0, 1.0, 1.0, 1.0]),
+        loss_cls=dict(
+            type='CrossEntropyLoss', use_sigmoid=True, loss_weight=1.0),
+        loss_bbox=dict(type='L1Loss', loss_weight=1.0)),
+    roi_head=dict(
+        type='StandardRoIHead',
+        bbox_roi_extractor=dict(
+            type='SingleRoIExtractor',
+            roi_layer=dict(type='RoIAlign', output_size=7, sampling_ratio=0),
+            out_channels=256,
+            featmap_strides=[4, 8, 16, 32]),
+        bbox_head=dict(
+            type='Shared2FCBBoxHead',
+            in_channels=256,
+            fc_out_channels=1024,
+            roi_feat_size=7,
+            num_classes=1,
+            bbox_coder=dict(
+                type='DeltaXYWHBBoxCoder',
+                target_means=[0.0, 0.0, 0.0, 0.0],
+                target_stds=[0.1, 0.1, 0.2, 0.2]),
+            reg_class_agnostic=False,
+            loss_cls=dict(
+                type='CrossEntropyLoss', use_sigmoid=False, loss_weight=1.0),
+            loss_bbox=dict(type='L1Loss', loss_weight=1.0)),
+        mask_roi_extractor=dict(
+            type='SingleRoIExtractor',
+            roi_layer=dict(type='RoIAlign', output_size=14, sampling_ratio=0),
+            out_channels=256,
+            featmap_strides=[4, 8, 16, 32]),
+        mask_head=dict(
+            type='FCNMaskHead',
+            num_convs=4,
+            in_channels=256,
+            conv_out_channels=256,
+            num_classes=1,
+            loss_mask=dict(
+                type='CrossEntropyLoss', use_mask=True, loss_weight=1.0))),
+    train_cfg=dict(
+        rpn=dict(
+            assigner=dict(
+                type='MaxIoUAssigner',
+                pos_iou_thr=0.5,
+                neg_iou_thr=0.3,
+                min_pos_iou=0.3,
+                match_low_quality=True,
+                ignore_iof_thr=-1),
+            sampler=dict(
+                type='RandomSampler',
+                num=256,
+                pos_fraction=0.5,
+                neg_pos_ub=-1,
+                add_gt_as_proposals=False),
+            allowed_border=-1,
+            pos_weight=-1,
+            debug=False),
+        rpn_proposal=dict(
+            nms_pre=2000,
+            max_per_img=1000,
+            nms=dict(type='nms', iou_threshold=0.7),
+            min_bbox_size=0),
+        rcnn=dict(
+            assigner=dict(
+                type='MaxIoUAssigner',
+                pos_iou_thr=0.5,
+                neg_iou_thr=0.5,
+                min_pos_iou=0.5,
+                match_low_quality=True,
+                ignore_iof_thr=-1),
+            sampler=dict(
+                type='RandomSampler',
+                num=512,
+                pos_fraction=0.25,
+                neg_pos_ub=-1,
+                add_gt_as_proposals=True),
+            mask_size=28,
+            pos_weight=-1,
+            debug=False)),
+    test_cfg=dict(
+        rpn=dict(
+            nms_pre=1000,
+            max_per_img=1000,
+            nms=dict(type='nms', iou_threshold=0.7),
+            min_bbox_size=0),
+        rcnn=dict(
+            score_thr=0.05,
+            nms=dict(type='nms', iou_threshold=0.5),
+            max_per_img=200,
+            mask_thr_binary=0.5)))
+dataset_type = 'CocoFmtDataset'
+data_root = 'data/DDR/'
+size = (640, 640)
+overlap = (100, 100)
+img_norm_cfg = dict(
+    mean=[123.675, 116.28, 103.53], std=[58.395, 57.12, 57.375], to_rgb=True)
+train_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(type='LoadAnnotations', with_bbox=True, with_mask=True),
+    dict(type='Resize', scale_factor=[1.0], keep_ratio=True),
+    dict(type='RandomFlip', flip_ratio=0.5),
+    dict(
+        type='Normalize',
+        mean=[123.675, 116.28, 103.53],
+        std=[58.395, 57.12, 57.375],
+        to_rgb=True),
+    dict(type='Pad', size_divisor=32),
+    dict(type='DefaultFormatBundle'),
+    dict(
+        type='Collect',
+        keys=['img', 'gt_bboxes', 'gt_labels', 'gt_bboxes_ignore', 'gt_masks'])
+]
+test_pipeline = [
+    dict(type='LoadImageFromFile'),
+    dict(
+        type='MultiScaleFlipAug',
+        scale_factor=[1.0],
+        flip=False,
+        transforms=[
+            dict(type='Resize', keep_ratio=True),
+            dict(type='RandomFlip'),
+            dict(
+                type='Normalize',
+                mean=[123.675, 116.28, 103.53],
+                std=[58.395, 57.12, 57.375],
+                to_rgb=True),
+            dict(type='Pad', size_divisor=32),
+            dict(type='ImageToTensor', keys=['img']),
+            dict(type='Collect', keys=['img'])
+        ])
+]
+data = dict(
+    samples_per_gpu=4,
+    workers_per_gpu=1,
+    train=dict(
+        type='CocoFmtDataset',
+        ann_file='data/DDR/train_sub01.json',
+        img_prefix='data/DDR/train/image/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(type='LoadAnnotations', with_bbox=True, with_mask=True),
+            dict(type='Resize', scale_factor=[1.0], keep_ratio=True),
+            dict(type='RandomFlip', flip_ratio=0.5),
+            dict(
+                type='Normalize',
+                mean=[123.675, 116.28, 103.53],
+                std=[58.395, 57.12, 57.375],
+                to_rgb=True),
+            dict(type='Pad', size_divisor=32),
+            dict(type='DefaultFormatBundle'),
+            dict(
+                type='Collect',
+                keys=[
+                    'img', 'gt_bboxes', 'gt_labels', 'gt_bboxes_ignore',
+                    'gt_masks'
+                ])
+        ],
+        corner_kwargs=dict(
+            max_tile_size=(640, 640),
+            tile_overlap=(100, 100),
+            area_keep_ratio=0.3,
+            size_th=2,
+            area_th=4)),
+    val=dict(
+        type='CocoFmtDataset',
+        ann_file='data/DDR/valid_sub01.json',
+        img_prefix='data/DDR/valid/image/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                type='MultiScaleFlipAug',
+                scale_factor=[1.0],
+                flip=False,
+                transforms=[
+                    dict(type='Resize', keep_ratio=True),
+                    dict(type='RandomFlip'),
+                    dict(
+                        type='Normalize',
+                        mean=[123.675, 116.28, 103.53],
+                        std=[58.395, 57.12, 57.375],
+                        to_rgb=True),
+                    dict(type='Pad', size_divisor=32),
+                    dict(type='ImageToTensor', keys=['img']),
+                    dict(type='Collect', keys=['img'])
+                ])
+        ]),
+    test=dict(
+        type='CocoFmtDataset',
+        ann_file='data/DDR/valid_sub01.json',
+        img_prefix='data/DDR/valid/image/',
+        pipeline=[
+            dict(type='LoadImageFromFile'),
+            dict(
+                type='MultiScaleFlipAug',
+                scale_factor=[1.0],
+                flip=False,
+                transforms=[
+                    dict(type='Resize', keep_ratio=True),
+                    dict(type='RandomFlip'),
+                    dict(
+                        type='Normalize',
+                        mean=[123.675, 116.28, 103.53],
+                        std=[58.395, 57.12, 57.375],
+                        to_rgb=True),
+                    dict(type='Pad', size_divisor=32),
+                    dict(type='ImageToTensor', keys=['img']),
+                    dict(type='Collect', keys=['img'])
+                ])
+        ]))
+check = dict(stop_while_nan=True)
+evaluation = dict(
+    interval=1,
+    metric=['bbox', 'segm'],
+    iou_thrs=[0.25, 0.5, 0.75],
+    proposal_nums=[1000],
+    cocofmt_kwargs=dict(
+        ignore_uncertain=True,
+        use_ignore_attr=True,
+        use_iod_for_ignore=True,
+        iod_th_of_iou_f='lambda iou: iou',
+        cocofmt_param=dict(evaluate_standard='tiny')))
+optimizer = dict(type='SGD', lr=0.02, momentum=0.9, weight_decay=0.0001)
+optimizer_config = dict(grad_clip=None)
+lr_config = dict(
+    policy='step',
+    warmup='linear',
+    warmup_iters=500,
+    warmup_ratio=0.001,
+    step=[16, 22])
+runner = dict(type='EpochBasedRunner', max_epochs=24)
+checkpoint_config = dict(interval=3)
+log_config = dict(interval=50, hooks=[dict(type='TextLoggerHook')])
+custom_hooks = [dict(type='NumClassCheckHook')]
+dist_params = dict(backend='nccl')
+log_level = 'INFO'
+load_from = None
+resume_from = None
+workflow = [('train', 1)]
+work_dir = './work_dirs/mask_rcnn_r50_fpn_2x_DDRMa_Albu'
+gpu_ids = range(0, 1)
+
+/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/backbones/resnet.py:400: UserWarning: DeprecationWarning: pretrained is a deprecated, please use "init_cfg" instead
+  warnings.warn('DeprecationWarning: pretrained is a deprecated, '
+2022-03-07 11:46:32,849 - mmcv - INFO - load model from: torchvision://resnet50
+2022-03-07 11:46:32,849 - mmcv - INFO - Use load_from_torchvision loader
+2022-03-07 11:46:33,007 - mmcv - WARNING - The model and loaded state dict do not match exactly
+
+unexpected key in source state_dict: fc.weight, fc.bias
+
+2022-03-07 11:46:35,022 - mmdet - INFO - Start running, host: victoria@victoria-pc, work_dir: /HDD-8T/jinxiaoqiang/TOV_mmdetection/work_dirs/mask_rcnn_r50_fpn_2x_DDRMa_Albu
+2022-03-07 11:46:35,022 - mmdet - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) StepLrUpdaterHook                  
+(NORMAL      ) CheckpointHook                     
+(NORMAL      ) EvalHook                           
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) StepLrUpdaterHook                  
+(NORMAL      ) EvalHook                           
+(NORMAL      ) NumClassCheckHook                  
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) StepLrUpdaterHook                  
+(NORMAL      ) EvalHook                           
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_train_iter:
+(ABOVE_NORMAL) OptimizerHook                      
+(NORMAL      ) CheckpointHook                     
+(NORMAL      ) EvalHook                           
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) CheckpointHook                     
+(NORMAL      ) EvalHook                           
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_val_epoch:
+(NORMAL      ) NumClassCheckHook                  
+(LOW         ) IterTimerHook                      
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+before_val_iter:
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(LOW         ) IterTimerHook                      
+ -------------------- 
+after_val_epoch:
+(VERY_LOW    ) TextLoggerHook                     
+ -------------------- 
+after_run:
+(NORMAL      ) EvalHook                           
+ -------------------- 
+2022-03-07 11:46:35,022 - mmdet - INFO - workflow: [('train', 1)], max: 24 epochs
+load corner dataset json file from data/DDR/corner/train_sub01_corner_w640h640ow100oh100.json
+loading annotations into memory...
+Done (t=0.09s)
+creating index...
+index created!
+valid image count:  1869
+loading annotations into memory...
+Done (t=0.01s)
+creating index...
+index created!
+2022-03-07 11:46:53,852 - mmdet - INFO - Epoch [1][50/468]	lr: 1.978e-03, eta: 1:09:56, time: 0.375, data_time: 0.062, memory: 3038, loss_rpn_cls: 0.5563, loss_rpn_bbox: 0.0241, loss_cls: 0.1258, acc: 94.5840, loss_bbox: 0.0085, loss_mask: 1.0948, loss: 1.8095
+2022-03-07 11:47:11,302 - mmdet - INFO - Epoch [1][100/468]	lr: 3.976e-03, eta: 1:07:11, time: 0.349, data_time: 0.013, memory: 3038, loss_rpn_cls: 0.1584, loss_rpn_bbox: 0.0219, loss_cls: 0.0440, acc: 99.1816, loss_bbox: 0.0073, loss_mask: 0.5655, loss: 0.7972
+2022-03-07 11:47:28,665 - mmdet - INFO - Epoch [1][150/468]	lr: 5.974e-03, eta: 1:05:58, time: 0.347, data_time: 0.011, memory: 3038, loss_rpn_cls: 0.1048, loss_rpn_bbox: 0.0158, loss_cls: 0.0257, acc: 99.3887, loss_bbox: 0.0029, loss_mask: 0.5540, loss: 0.7032
+2022-03-07 11:47:45,769 - mmdet - INFO - Epoch [1][200/468]	lr: 7.972e-03, eta: 1:04:58, time: 0.342, data_time: 0.015, memory: 3038, loss_rpn_cls: 0.1024, loss_rpn_bbox: 0.0191, loss_cls: 0.0426, acc: 99.0967, loss_bbox: 0.0121, loss_mask: 0.5662, loss: 0.7425
+2022-03-07 11:48:02,324 - mmdet - INFO - Epoch [1][250/468]	lr: 9.970e-03, eta: 1:03:52, time: 0.331, data_time: 0.013, memory: 3038, loss_rpn_cls: 0.0679, loss_rpn_bbox: 0.0190, loss_cls: 0.0547, acc: 98.7461, loss_bbox: 0.0269, loss_mask: 0.5303, loss: 0.6989
+2022-03-07 11:48:18,811 - mmdet - INFO - Epoch [1][300/468]	lr: 1.197e-02, eta: 1:02:59, time: 0.330, data_time: 0.013, memory: 3038, loss_rpn_cls: 0.0687, loss_rpn_bbox: 0.0224, loss_cls: 0.0714, acc: 98.3672, loss_bbox: 0.0385, loss_mask: 0.5214, loss: 0.7224
+2022-03-07 11:48:35,441 - mmdet - INFO - Epoch [1][350/468]	lr: 1.397e-02, eta: 1:02:21, time: 0.333, data_time: 0.013, memory: 3038, loss_rpn_cls: 0.0519, loss_rpn_bbox: 0.0206, loss_cls: 0.0684, acc: 98.2012, loss_bbox: 0.0465, loss_mask: 0.5062, loss: 0.6937
+2022-03-07 11:48:51,669 - mmdet - INFO - Epoch [1][400/468]	lr: 1.596e-02, eta: 1:01:38, time: 0.325, data_time: 0.012, memory: 3038, loss_rpn_cls: 0.0562, loss_rpn_bbox: 0.0186, loss_cls: 0.0628, acc: 98.4590, loss_bbox: 0.0361, loss_mask: 0.5264, loss: 0.7001
+2022-03-07 11:49:07,896 - mmdet - INFO - Epoch [1][450/468]	lr: 1.796e-02, eta: 1:01:01, time: 0.325, data_time: 0.012, memory: 3038, loss_rpn_cls: 0.0417, loss_rpn_bbox: 0.0193, loss_cls: 0.0533, acc: 98.5352, loss_bbox: 0.0325, loss_mask: 0.5031, loss: 0.6499
+[                                                  ] 0/149, elapsed: 0s, ETA:[                                 ] 1/149, 0.6 task/s, elapsed: 2s, ETA:   229s[                                 ] 2/149, 0.9 task/s, elapsed: 2s, ETA:   164s[                                 ] 3/149, 1.0 task/s, elapsed: 3s, ETA:   149s[                                 ] 4/149, 1.2 task/s, elapsed: 3s, ETA:   123s[>                                ] 5/149, 1.3 task/s, elapsed: 4s, ETA:   107s[>                                ] 6/149, 1.4 task/s, elapsed: 4s, ETA:   102s[>                                ] 7/149, 1.5 task/s, elapsed: 5s, ETA:    97s[>                                ] 8/149, 1.4 task/s, elapsed: 6s, ETA:   102s[>                                ] 9/149, 1.4 task/s, elapsed: 6s, ETA:    97s[>>                             ] 10/149, 1.0 task/s, elapsed: 10s, ETA:   133s[>>                             ] 11/149, 1.1 task/s, elapsed: 10s, ETA:   128s[>>                             ] 12/149, 1.0 task/s, elapsed: 12s, ETA:   133s[>>                             ] 13/149, 1.1 task/s, elapsed: 12s, ETA:   124s[>>                             ] 14/149, 1.1 task/s, elapsed: 12s, ETA:   120s[>>>                            ] 15/149, 1.2 task/s, elapsed: 13s, ETA:   114s[>>>                            ] 16/149, 1.1 task/s, elapsed: 14s, ETA:   117s[>>>                            ] 17/149, 1.0 task/s, elapsed: 17s, ETA:   134s[>>>                            ] 18/149, 1.0 task/s, elapsed: 18s, ETA:   130s[>>>                            ] 19/149, 1.0 task/s, elapsed: 18s, ETA:   124s[>>>>                           ] 20/149, 1.1 task/s, elapsed: 19s, ETA:   121s[>>>>                           ] 21/149, 1.1 task/s, elapsed: 19s, ETA:   117s[>>>>                           ] 22/149, 1.1 task/s, elapsed: 20s, ETA:   115s[>>>>                           ] 23/149, 1.1 task/s, elapsed: 21s, ETA:   117s[>>>>                           ] 24/149, 1.1 task/s, elapsed: 22s, ETA:   113s[>>>>>                          ] 25/149, 1.1 task/s, elapsed: 23s, ETA:   112s[>>>>>                          ] 26/149, 1.1 task/s, elapsed: 23s, ETA:   109s[>>>>>                          ] 27/149, 1.1 task/s, elapsed: 24s, ETA:   108s[>>>>>                          ] 28/149, 1.1 task/s, elapsed: 24s, ETA:   105s[>>>>>>                         ] 29/149, 1.2 task/s, elapsed: 25s, ETA:   104s[>>>>>>                         ] 30/149, 1.1 task/s, elapsed: 27s, ETA:   108s[>>>>>>                         ] 31/149, 1.1 task/s, elapsed: 28s, ETA:   105s[>>>>>>                         ] 32/149, 1.1 task/s, elapsed: 29s, ETA:   105s[>>>>>>                         ] 33/149, 1.1 task/s, elapsed: 30s, ETA:   104s[>>>>>>>                        ] 34/149, 1.1 task/s, elapsed: 30s, ETA:   103sCorrupt JPEG data: 36 extraneous bytes before marker 0xd9
+[>>>>>>>                        ] 35/149, 1.1 task/s, elapsed: 31s, ETA:   100s[>>>>>>>                        ] 36/149, 1.1 task/s, elapsed: 32s, ETA:   101s[>>>>>>>                        ] 37/149, 1.1 task/s, elapsed: 32s, ETA:    98s[>>>>>>>                        ] 38/149, 1.1 task/s, elapsed: 35s, ETA:   102s[>>>>>>>>                       ] 39/149, 1.1 task/s, elapsed: 35s, ETA:   100s[>>>>>>>>                       ] 40/149, 1.1 task/s, elapsed: 37s, ETA:   100s[>>>>>>>>                       ] 41/149, 1.1 task/s, elapsed: 38s, ETA:   100s[>>>>>>>>                       ] 42/149, 1.1 task/s, elapsed: 39s, ETA:   100s[>>>>>>>>                       ] 43/149, 1.1 task/s, elapsed: 40s, ETA:    99s[>>>>>>>>>                      ] 44/149, 1.1 task/s, elapsed: 41s, ETA:    98s[>>>>>>>>>                      ] 45/149, 1.1 task/s, elapsed: 42s, ETA:    97s[>>>>>>>>>                      ] 46/149, 1.1 task/s, elapsed: 43s, ETA:    95s[>>>>>>>>>                      ] 47/149, 1.1 task/s, elapsed: 43s, ETA:    94s[>>>>>>>>>                      ] 48/149, 1.1 task/s, elapsed: 45s, ETA:    94s[>>>>>>>>>>                     ] 49/149, 1.1 task/s, elapsed: 45s, ETA:    92s[>>>>>>>>>>                     ] 50/149, 1.1 task/s, elapsed: 47s, ETA:    92s[>>>>>>>>>>                     ] 51/149, 1.1 task/s, elapsed: 48s, ETA:    92s[>>>>>>>>>>                     ] 52/149, 1.1 task/s, elapsed: 48s, ETA:    90s[>>>>>>>>>>>                    ] 53/149, 1.1 task/s, elapsed: 49s, ETA:    89s[>>>>>>>>>>>                    ] 54/149, 1.0 task/s, elapsed: 53s, ETA:    92s[>>>>>>>>>>>                    ] 55/149, 1.0 task/s, elapsed: 53s, ETA:    90s[>>>>>>>>>>>                    ] 56/149, 1.1 task/s, elapsed: 53s, ETA:    88s[>>>>>>>>>>>                    ] 57/149, 1.1 task/s, elapsed: 54s, ETA:    87s[>>>>>>>>>>>>                   ] 58/149, 1.0 task/s, elapsed: 56s, ETA:    87s[>>>>>>>>>>>>                   ] 59/149, 1.0 task/s, elapsed: 57s, ETA:    87s[>>>>>>>>>>>>                   ] 60/149, 1.0 task/s, elapsed: 58s, ETA:    86s[>>>>>>>>>>>>                   ] 61/149, 1.0 task/s, elapsed: 60s, ETA:    86s[>>>>>>>>>>>>                   ] 62/149, 1.0 task/s, elapsed: 60s, ETA:    84s[>>>>>>>>>>>>>                  ] 63/149, 1.0 task/s, elapsed: 60s, ETA:    82s[>>>>>>>>>>>>>                  ] 64/149, 1.0 task/s, elapsed: 61s, ETA:    81s[>>>>>>>>>>>>>                  ] 65/149, 1.1 task/s, elapsed: 62s, ETA:    80s[>>>>>>>>>>>>>                  ] 66/149, 1.1 task/s, elapsed: 63s, ETA:    79s[>>>>>>>>>>>>>                  ] 67/149, 1.1 task/s, elapsed: 64s, ETA:    78s[>>>>>>>>>>>>>>                 ] 68/149, 1.1 task/s, elapsed: 64s, ETA:    76s[>>>>>>>>>>>>>>                 ] 69/149, 1.1 task/s, elapsed: 64s, ETA:    75s[>>>>>>>>>>>>>>                 ] 70/149, 1.1 task/s, elapsed: 66s, ETA:    75s[>>>>>>>>>>>>>>                 ] 71/149, 1.0 task/s, elapsed: 68s, ETA:    74s[>>>>>>>>>>>>>>                 ] 72/149, 1.0 task/s, elapsed: 70s, ETA:    75s[>>>>>>>>>>>>>>>                ] 73/149, 1.0 task/s, elapsed: 71s, ETA:    74s[>>>>>>>>>>>>>>>                ] 74/149, 1.0 task/s, elapsed: 71s, ETA:    72s[>>>>>>>>>>>>>>>                ] 75/149, 1.1 task/s, elapsed: 71s, ETA:    70s[>>>>>>>>>>>>>>>                ] 76/149, 1.1 task/s, elapsed: 72s, ETA:    69s[>>>>>>>>>>>>>>>>               ] 77/149, 1.0 task/s, elapsed: 75s, ETA:    70s[>>>>>>>>>>>>>>>>               ] 78/149, 1.0 task/s, elapsed: 75s, ETA:    69s[>>>>>>>>>>>>>>>>               ] 79/149, 1.0 task/s, elapsed: 77s, ETA:    68s[>>>>>>>>>>>>>>>>               ] 80/149, 1.0 task/s, elapsed: 77s, ETA:    67s[>>>>>>>>>>>>>>>>               ] 81/149, 1.0 task/s, elapsed: 78s, ETA:    66s[>>>>>>>>>>>>>>>>>              ] 82/149, 1.0 task/s, elapsed: 79s, ETA:    64s[>>>>>>>>>>>>>>>>>              ] 83/149, 1.0 task/s, elapsed: 81s, ETA:    64s[>>>>>>>>>>>>>>>>>              ] 84/149, 1.0 task/s, elapsed: 82s, ETA:    63s[>>>>>>>>>>>>>>>>>              ] 85/149, 1.0 task/s, elapsed: 82s, ETA:    62s[>>>>>>>>>>>>>>>>>              ] 86/149, 1.0 task/s, elapsed: 83s, ETA:    61s[>>>>>>>>>>>>>>>>>>             ] 87/149, 1.0 task/s, elapsed: 83s, ETA:    59s[>>>>>>>>>>>>>>>>>>             ] 88/149, 1.0 task/s, elapsed: 86s, ETA:    60s[>>>>>>>>>>>>>>>>>>             ] 89/149, 1.0 task/s, elapsed: 88s, ETA:    59s[>>>>>>>>>>>>>>>>>>             ] 90/149, 1.0 task/s, elapsed: 88s, ETA:    58s[>>>>>>>>>>>>>>>>>>             ] 91/149, 1.0 task/s, elapsed: 90s, ETA:    57s[>>>>>>>>>>>>>>>>>>>            ] 92/149, 1.0 task/s, elapsed: 90s, ETA:    56s[>>>>>>>>>>>>>>>>>>>            ] 93/149, 1.0 task/s, elapsed: 91s, ETA:    55s[>>>>>>>>>>>>>>>>>>>            ] 94/149, 1.0 task/s, elapsed: 91s, ETA:    53s[>>>>>>>>>>>>>>>>>>>            ] 95/149, 1.0 task/s, elapsed: 93s, ETA:    53s[>>>>>>>>>>>>>>>>>>>            ] 96/149, 1.0 task/s, elapsed: 94s, ETA:    52s[>>>>>>>>>>>>>>>>>>>>           ] 97/149, 1.0 task/s, elapsed: 95s, ETA:    51s[>>>>>>>>>>>>>>>>>>>>           ] 98/149, 1.0 task/s, elapsed: 96s, ETA:    50s[>>>>>>>>>>>>>>>>>>>>           ] 99/149, 1.0 task/s, elapsed: 96s, ETA:    48s[>>>>>>>>>>>>>>>>>>>>          ] 100/149, 1.0 task/s, elapsed: 96s, ETA:    47s[>>>>>>>>>>>>>>>>>>>>          ] 101/149, 1.0 task/s, elapsed: 97s, ETA:    46s[>>>>>>>>>>>>>>>>>>>>          ] 102/149, 1.1 task/s, elapsed: 97s, ETA:    45s[>>>>>>>>>>>>>>>>>>>>          ] 103/149, 1.1 task/s, elapsed: 97s, ETA:    44s[>>>>>>>>>>>>>>>>>>>>         ] 104/149, 1.0 task/s, elapsed: 101s, ETA:    44s[>>>>>>>>>>>>>>>>>>>>         ] 105/149, 1.0 task/s, elapsed: 102s, ETA:    43s[>>>>>>>>>>>>>>>>>>>>         ] 106/149, 1.0 task/s, elapsed: 102s, ETA:    42s[>>>>>>>>>>>>>>>>>>>>         ] 107/149, 1.0 task/s, elapsed: 104s, ETA:    41s[>>>>>>>>>>>>>>>>>>>>>        ] 108/149, 1.0 task/s, elapsed: 106s, ETA:    40s[>>>>>>>>>>>>>>>>>>>>>        ] 109/149, 1.0 task/s, elapsed: 106s, ETA:    39s[>>>>>>>>>>>>>>>>>>>>>        ] 110/149, 1.0 task/s, elapsed: 108s, ETA:    38s[>>>>>>>>>>>>>>>>>>>>>        ] 111/149, 1.0 task/s, elapsed: 109s, ETA:    37s[>>>>>>>>>>>>>>>>>>>>>        ] 112/149, 1.0 task/s, elapsed: 110s, ETA:    36s[>>>>>>>>>>>>>>>>>>>>>        ] 113/149, 1.0 task/s, elapsed: 111s, ETA:    35s[>>>>>>>>>>>>>>>>>>>>>>       ] 114/149, 1.0 task/s, elapsed: 114s, ETA:    35s[>>>>>>>>>>>>>>>>>>>>>>       ] 115/149, 1.0 task/s, elapsed: 115s, ETA:    34s[>>>>>>>>>>>>>>>>>>>>>>       ] 116/149, 1.0 task/s, elapsed: 119s, ETA:    34s[>>>>>>>>>>>>>>>>>>>>>>       ] 117/149, 1.0 task/s, elapsed: 120s, ETA:    33s[>>>>>>>>>>>>>>>>>>>>>>       ] 118/149, 1.0 task/s, elapsed: 122s, ETA:    32s[>>>>>>>>>>>>>>>>>>>>>>>      ] 119/149, 1.0 task/s, elapsed: 122s, ETA:    31s[>>>>>>>>>>>>>>>>>>>>>>>      ] 120/149, 1.0 task/s, elapsed: 123s, ETA:    30s[>>>>>>>>>>>>>>>>>>>>>>>      ] 121/149, 1.0 task/s, elapsed: 124s, ETA:    29s[>>>>>>>>>>>>>>>>>>>>>>>      ] 122/149, 1.0 task/s, elapsed: 125s, ETA:    28s[>>>>>>>>>>>>>>>>>>>>>>>      ] 123/149, 1.0 task/s, elapsed: 126s, ETA:    27s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 124/149, 1.0 task/s, elapsed: 126s, ETA:    25s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 125/149, 1.0 task/s, elapsed: 127s, ETA:    24s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 126/149, 1.0 task/s, elapsed: 127s, ETA:    23s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 127/149, 1.0 task/s, elapsed: 130s, ETA:    23s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 128/149, 1.0 task/s, elapsed: 131s, ETA:    22s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 129/149, 1.0 task/s, elapsed: 132s, ETA:    20s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 130/149, 1.0 task/s, elapsed: 133s, ETA:    19s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 131/149, 1.0 task/s, elapsed: 134s, ETA:    18s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 132/149, 1.0 task/s, elapsed: 134s, ETA:    17s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 133/149, 1.0 task/s, elapsed: 135s, ETA:    16s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 134/149, 1.0 task/s, elapsed: 136s, ETA:    15s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 135/149, 1.0 task/s, elapsed: 138s, ETA:    14s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 136/149, 1.0 task/s, elapsed: 138s, ETA:    13s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 137/149, 1.0 task/s, elapsed: 139s, ETA:    12s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 138/149, 1.0 task/s, elapsed: 139s, ETA:    11s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 139/149, 1.0 task/s, elapsed: 141s, ETA:    10s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 140/149, 1.0 task/s, elapsed: 142s, ETA:     9s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 141/149, 1.0 task/s, elapsed: 143s, ETA:     8s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 142/149, 1.0 task/s, elapsed: 143s, ETA:     7s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 143/149, 1.0 task/s, elapsed: 144s, ETA:     6s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 144/149, 1.0 task/s, elapsed: 150s, ETA:     5s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 145/149, 1.0 task/s, elapsed: 150s, ETA:     4s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 146/149, 1.0 task/s, elapsed: 151s, ETA:     3s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 147/149, 1.0 task/s, elapsed: 151s, ETA:     2s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 148/149, 1.0 task/s, elapsed: 152s, ETA:     1s[>>>>>>>>>>>>>>>>>>>>>>>>>>>>>] 149/149, 1.0 task/s, elapsed: 152s, ETA:     0s2022-03-07 11:51:46,486 - mmdet - INFO - Evaluating bbox...
+2022-03-07 11:51:51,046 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.1807
+2022-03-07 11:51:51,046 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.1816
+2022-03-07 11:51:51,046 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.1724
+2022-03-07 11:51:51,047 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.4242
+2022-03-07 11:51:51,047 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.1992
+2022-03-07 11:51:51,047 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.3366
+2022-03-07 11:51:51,047 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:51,047 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.0797
+2022-03-07 11:51:51,047 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.0803
+2022-03-07 11:51:51,047 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.0822
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.2493
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.0737
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.0000
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0021
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0021
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0020
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0064
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0097
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0000
+2022-03-07 11:51:51,048 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.4175
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.4184
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.3599
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.5603
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.4821
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.3333
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.2910
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.2941
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.2441
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.4074
+2022-03-07 11:51:51,049 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.3785
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.0000
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0270
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0273
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0253
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0176
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0757
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0000
+2022-03-07 11:51:51,050 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:51,050 - mmdet - INFO - Evaluating segm...
+Loading and preparing results...
+DONE (t=0.00s)
+creating index...
+index created!
+{'cocoGt': <mmdet.datasets.api_wrappers.coco_api.COCO object at 0x7f09ce1daf50>, 'cocoDt': <pycocotools.coco.COCO object at 0x7f09ae34a210>, 'evalImgs': defaultdict(<class 'list'>, {}), 'eval': {}, '_gts': defaultdict(<class 'list'>, {}), '_dts': defaultdict(<class 'list'>, {}), 'params': <huicv.evaluation.expand_cocofmt_eval.ExpandParam object at 0x7f09ac5e1c10>, '_paramsEval': {}, 'stats': [], 'ious': {}, 'use_ignore_attr': True, 'use_iod_for_ignore': True, 'ignore_uncertain': True, 'iod_th_of_iou_f': <function <lambda> at 0x7f09ad7f9290>}
+{'evaluate_standard': 'tiny', 'catIds': [0], 'iouThrs': array([0.25, 0.5 , 0.75]), 'recThrs': array([0.  , 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1 ,
+       0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2 , 0.21,
+       0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3 , 0.31, 0.32,
+       0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4 , 0.41, 0.42, 0.43,
+       0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.5 , 0.51, 0.52, 0.53, 0.54,
+       0.55, 0.56, 0.57, 0.58, 0.59, 0.6 , 0.61, 0.62, 0.63, 0.64, 0.65,
+       0.66, 0.67, 0.68, 0.69, 0.7 , 0.71, 0.72, 0.73, 0.74, 0.75, 0.76,
+       0.77, 0.78, 0.79, 0.8 , 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87,
+       0.88, 0.89, 0.9 , 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98,
+       0.99, 1.  ]), 'maxDets': [1000], 'areaRng': [[1, 10000000000.0], [1, 400], [1, 64], [64, 144], [144, 400], [400, 1024], [1024, 10000000000.0]], 'areaRngLbl': ['all', 'tiny', 'tiny1', 'tiny2', 'tiny3', 'small', 'reasonable'], 'useCats': 1, 'iouType': 'bbox', 'useSegm': None}
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=4.44s).
+Accumulating evaluation results...
+DONE (t=0.02s).
+ Average Precision  (AP) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.1807
+ Average Precision  (AP) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.1816
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.1724
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.4242
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.1992
+ Average Precision  (AP) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.3366
+ Average Precision  (AP) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.0797
+ Average Precision  (AP) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.0803
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.0822
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.2493
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.0737
+ Average Precision  (AP) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.0000
+ Average Precision  (AP) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0021
+ Average Precision  (AP) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0021
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0020
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0064
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0097
+ Average Precision  (AP) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0000
+ Average Precision  (AP) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.4175
+ Average Recall     (AR) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.4184
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.3599
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.5603
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.4821
+ Average Recall     (AR) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.3333
+ Average Recall     (AR) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.2910
+ Average Recall     (AR) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.2941
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.2441
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.4074
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.3785
+ Average Recall     (AR) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.0000
+ Average Recall     (AR) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0270
+ Average Recall     (AR) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0273
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0253
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0176
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0757
+ Average Recall     (AR) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0000
+ Average Recall     (AR) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+Loading and preparing results...
+DONE (t=0.04s)
+creating index...
+index created!
+{'cocoGt': <mmdet.datasets.api_wrappers.coco_api.COCO object at 0x7f09ce1daf50>, 'cocoDt': <pycocotools.coco.COCO object at 0x7f09aedb3d50>, 'evalImgs': defaultdict(<class 'list'>, {}), 'eval': {}, '_gts': defaultdict(<class 'list'>, {}), '_dts': defaultdict(<class 'list'>, {}), 'params': <huicv.evaluation.expand_cocofmt_eval.ExpandParam object at 0x7f09ac843f10>, '_paramsEval': {}, 'stats': [], 'ious': {}, 'use_ignore_attr': True, 'use_iod_for_ignore': True, 'ignore_uncertain': True, 'iod_th_of_iou_f': <function <lambda> at 0x7f09aced8cb0>}
+{'evaluate_standard': 'tiny', 'catIds': [0], 'iouThrs': array([0.25, 0.5 , 0.75]), 'recThrs': array([0.  , 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1 ,
+       0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2 , 0.21,
+       0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3 , 0.31, 0.32,
+       0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4 , 0.41, 0.42, 0.43,
+       0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.5 , 0.51, 0.52, 0.53, 0.54,
+       0.55, 0.56, 0.57, 0.58, 0.59, 0.6 , 0.61, 0.62, 0.63, 0.64, 0.65,
+       0.66, 0.67, 0.68, 0.69, 0.7 , 0.71, 0.72, 0.73, 0.74, 0.75, 0.76,
+       0.77, 0.78, 0.79, 0.8 , 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87,
+       0.88, 0.89, 0.9 , 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98,
+       0.99, 1.  ]), 'maxDets': [1000], 'areaRng': [[1, 10000000000.0], [1, 400], [1, 64], [64, 144], [144, 400], [400, 1024], [1024, 10000000000.0]], 'areaRngLbl': ['all', 'tiny', 'tiny1', 'tiny2', 'tiny3', 'small', 'reasonable'], 'useCats': 1, 'iouType': 'segm', 'useSegm': None}
+Running per image evaluation...
+Evaluate annotation type *segm*
+DONE (t=4.47s).
+Accumulating evaluation results...
+DONE (t=0.02s).
+ Average Precision  (AP) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.1699
+ Average Precision  (AP) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.1705
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.1438
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.3555
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.3330
+ Average Precision  (AP) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.3762
+ Average Precision  (AP) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.0840
+ Average Precision  (AP) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.0845
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.0633
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.2340
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.2333
+ Average Precision  (AP) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.0000
+ Average Precision  (AP) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/datasets/cocofmt.py:301: UserWarning: The key "bbox" is deleted for more accurate mask AP of small/medium/large instances since v2.12.0. This does not change the overall mAP calculation.
+  UserWarning)
+2022-03-07 11:51:55,605 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.1699
+2022-03-07 11:51:55,605 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.1705
+2022-03-07 11:51:55,605 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.1438
+2022-03-07 11:51:55,606 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.3555
+2022-03-07 11:51:55,606 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.3330
+2022-03-07 11:51:55,606 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.3762
+2022-03-07 11:51:55,606 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:55,606 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.0840
+2022-03-07 11:51:55,606 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.0845
+2022-03-07 11:51:55,606 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.0633
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.2340
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.2333
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.0000
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0019
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0019
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0026
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0029
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0286
+2022-03-07 11:51:55,607 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0000
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.3976
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.3979
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.3327
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.5515
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.4741
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.3704
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.2820
+2022-03-07 11:51:55,608 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.2850
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.2182
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.4309
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.3904
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.0000
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0215
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0218
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0145
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0162
+2022-03-07 11:51:55,609 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0876
+2022-03-07 11:51:55,610 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0000
+2022-03-07 11:51:55,610 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:51:55,617 - mmdet - INFO - Exp name: mask_rcnn_r50_fpn_2x_DDRMa_Albu.py
+2022-03-07 11:51:55,618 - mmdet - INFO - Epoch(val) [1][149]	bbox_mAP: 0.1810, bbox_mAP_50: 0.1820, bbox_mAP_75: 0.1720, bbox_mAP_s: 0.4240, bbox_mAP_m: 0.1990, bbox_mAP_l: 0.3370, bbox_mAP_copypaste: 0.181 0.182 0.172 0.424 0.199 0.337, segm_mAP: 0.1700, segm_mAP_50: 0.1700, segm_mAP_75: 0.1440, segm_mAP_s: 0.3560, segm_mAP_m: 0.3330, segm_mAP_l: 0.3760, segm_mAP_copypaste: 0.170 0.170 0.144 0.356 0.333 0.376
+
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0019
+ Average Precision  (AP) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0019
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0026
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0029
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0286
+ Average Precision  (AP) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0000
+ Average Precision  (AP) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.3976
+ Average Recall     (AR) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.3979
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.3327
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.5515
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.4741
+ Average Recall     (AR) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.3704
+ Average Recall     (AR) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.2820
+ Average Recall     (AR) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.2850
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.2182
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.4309
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.3904
+ Average Recall     (AR) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.0000
+ Average Recall     (AR) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0215
+ Average Recall     (AR) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0218
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0145
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0162
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0876
+ Average Recall     (AR) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0000
+ Average Recall     (AR) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:52:14,344 - mmdet - INFO - Epoch [2][50/468]	lr: 2.000e-02, eta: 0:59:05, time: 0.372, data_time: 0.057, memory: 5687, loss_rpn_cls: 0.0367, loss_rpn_bbox: 0.0194, loss_cls: 0.0563, acc: 98.4600, loss_bbox: 0.0343, loss_mask: 0.5023, loss: 0.6490
+2022-03-07 11:52:30,824 - mmdet - INFO - Epoch [2][100/468]	lr: 2.000e-02, eta: 0:58:47, time: 0.330, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0354, loss_rpn_bbox: 0.0183, loss_cls: 0.0591, acc: 98.4180, loss_bbox: 0.0374, loss_mask: 0.4977, loss: 0.6480
+2022-03-07 11:52:47,447 - mmdet - INFO - Epoch [2][150/468]	lr: 2.000e-02, eta: 0:58:32, time: 0.332, data_time: 0.013, memory: 5687, loss_rpn_cls: 0.0373, loss_rpn_bbox: 0.0215, loss_cls: 0.0694, acc: 98.0049, loss_bbox: 0.0482, loss_mask: 0.4926, loss: 0.6690
+2022-03-07 11:53:03,877 - mmdet - INFO - Epoch [2][200/468]	lr: 2.000e-02, eta: 0:58:14, time: 0.329, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0330, loss_rpn_bbox: 0.0169, loss_cls: 0.0669, acc: 98.1299, loss_bbox: 0.0488, loss_mask: 0.4764, loss: 0.6420
+2022-03-07 11:53:20,438 - mmdet - INFO - Epoch [2][250/468]	lr: 2.000e-02, eta: 0:57:58, time: 0.331, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0305, loss_rpn_bbox: 0.0164, loss_cls: 0.0659, acc: 98.1055, loss_bbox: 0.0505, loss_mask: 0.4743, loss: 0.6375
+2022-03-07 11:53:37,119 - mmdet - INFO - Epoch [2][300/468]	lr: 2.000e-02, eta: 0:57:43, time: 0.334, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0295, loss_rpn_bbox: 0.0183, loss_cls: 0.0686, acc: 98.0283, loss_bbox: 0.0531, loss_mask: 0.4839, loss: 0.6534
+2022-03-07 11:53:53,818 - mmdet - INFO - Epoch [2][350/468]	lr: 2.000e-02, eta: 0:57:28, time: 0.334, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0293, loss_rpn_bbox: 0.0193, loss_cls: 0.0740, acc: 97.7773, loss_bbox: 0.0596, loss_mask: 0.4861, loss: 0.6683
+2022-03-07 11:54:10,513 - mmdet - INFO - Epoch [2][400/468]	lr: 2.000e-02, eta: 0:57:13, time: 0.334, data_time: 0.013, memory: 5687, loss_rpn_cls: 0.0274, loss_rpn_bbox: 0.0160, loss_cls: 0.0651, acc: 98.1357, loss_bbox: 0.0498, loss_mask: 0.4925, loss: 0.6509
+2022-03-07 11:54:27,382 - mmdet - INFO - Epoch [2][450/468]	lr: 2.000e-02, eta: 0:57:00, time: 0.337, data_time: 0.013, memory: 5687, loss_rpn_cls: 0.0324, loss_rpn_bbox: 0.0192, loss_cls: 0.0750, acc: 97.8887, loss_bbox: 0.0574, loss_mask: 0.4886, loss: 0.6725
+[                                                  ] 0/149, elapsed: 0s, ETA:[                                 ] 1/149, 1.0 task/s, elapsed: 1s, ETA:   154s[                                 ] 2/149, 0.8 task/s, elapsed: 3s, ETA:   193s[                                 ] 3/149, 0.9 task/s, elapsed: 3s, ETA:   162s[                                 ] 4/149, 1.1 task/s, elapsed: 4s, ETA:   133s[>                                ] 5/149, 1.2 task/s, elapsed: 4s, ETA:   116s[>                                ] 6/149, 1.3 task/s, elapsed: 5s, ETA:   109s[>                                ] 7/149, 1.4 task/s, elapsed: 5s, ETA:   101s[>                                ] 8/149, 1.1 task/s, elapsed: 7s, ETA:   129s[>                                ] 9/149, 1.2 task/s, elapsed: 8s, ETA:   120s[>>                             ] 10/149, 0.9 task/s, elapsed: 11s, ETA:   147s[>>                             ] 11/149, 1.0 task/s, elapsed: 11s, ETA:   142s[>>                             ] 12/149, 1.0 task/s, elapsed: 12s, ETA:   142s[>>                             ] 13/149, 1.0 task/s, elapsed: 13s, ETA:   133s[>>                             ] 14/149, 1.0 task/s, elapsed: 13s, ETA:   129s[>>>                            ] 15/149, 1.1 task/s, elapsed: 14s, ETA:   121s[>>>                            ] 16/149, 1.1 task/s, elapsed: 15s, ETA:   126s[>>>                            ] 17/149, 1.0 task/s, elapsed: 18s, ETA:   138s[>>>                            ] 18/149, 1.0 task/s, elapsed: 18s, ETA:   132s[>>>                            ] 19/149, 1.0 task/s, elapsed: 19s, ETA:   127s[>>>>                           ] 20/149, 1.1 task/s, elapsed: 19s, ETA:   122s[>>>>                           ] 21/149, 1.1 task/s, elapsed: 20s, ETA:   119s[>>>>                           ] 22/149, 1.1 task/s, elapsed: 21s, ETA:   118s[>>>>                           ] 23/149, 1.1 task/s, elapsed: 22s, ETA:   119s[>>>>                           ] 24/149, 1.1 task/s, elapsed: 23s, ETA:   118s[>>>>>                          ] 25/149, 1.1 task/s, elapsed: 23s, ETA:   115s[>>>>>                          ] 26/149, 1.1 task/s, elapsed: 24s, ETA:   112s[>>>>>                          ] 27/149, 1.1 task/s, elapsed: 25s, ETA:   112s[>>>>>                          ] 28/149, 1.1 task/s, elapsed: 26s, ETA:   110s[>>>>>>                         ] 29/149, 1.1 task/s, elapsed: 26s, ETA:   108s[>>>>>>                         ] 30/149, 1.1 task/s, elapsed: 28s, ETA:   111s[>>>>>>                         ] 31/149, 1.1 task/s, elapsed: 29s, ETA:   109s[>>>>>>                         ] 32/149, 1.1 task/s, elapsed: 29s, ETA:   108s[>>>>>>                         ] 33/149, 1.1 task/s, elapsed: 30s, ETA:   107s[>>>>>>>                        ] 34/149, 1.1 task/s, elapsed: 31s, ETA:   105sCorrupt JPEG data: 36 extraneous bytes before marker 0xd9
+[>>>>>>>                        ] 35/149, 1.1 task/s, elapsed: 31s, ETA:   102s[>>>>>>>                        ] 36/149, 1.1 task/s, elapsed: 34s, ETA:   106s[>>>>>>>                        ] 37/149, 1.1 task/s, elapsed: 34s, ETA:   103s[>>>>>>>                        ] 38/149, 1.0 task/s, elapsed: 37s, ETA:   108s[>>>>>>>>                       ] 39/149, 1.0 task/s, elapsed: 37s, ETA:   105s[>>>>>>>>                       ] 40/149, 1.0 task/s, elapsed: 38s, ETA:   104s[>>>>>>>>                       ] 41/149, 1.1 task/s, elapsed: 39s, ETA:   102s[>>>>>>>>                       ] 42/149, 1.0 task/s, elapsed: 40s, ETA:   103s[>>>>>>>>                       ] 43/149, 1.0 task/s, elapsed: 41s, ETA:   102s[>>>>>>>>>                      ] 44/149, 1.0 task/s, elapsed: 42s, ETA:   101s[>>>>>>>>>                      ] 45/149, 1.0 task/s, elapsed: 43s, ETA:   100s[>>>>>>>>>                      ] 46/149, 1.1 task/s, elapsed: 44s, ETA:    98s[>>>>>>>>>                      ] 47/149, 1.1 task/s, elapsed: 44s, ETA:    96s[>>>>>>>>>                      ] 48/149, 1.0 task/s, elapsed: 46s, ETA:    96s[>>>>>>>>>>                     ] 49/149, 1.1 task/s, elapsed: 46s, ETA:    94s[>>>>>>>>>>                     ] 50/149, 1.0 task/s, elapsed: 48s, ETA:    95s[>>>>>>>>>>                     ] 51/149, 1.0 task/s, elapsed: 50s, ETA:    96s[>>>>>>>>>>                     ] 52/149, 1.0 task/s, elapsed: 50s, ETA:    94s[>>>>>>>>>>>                    ] 53/149, 1.0 task/s, elapsed: 51s, ETA:    92s[>>>>>>>>>>>                    ] 54/149, 1.0 task/s, elapsed: 55s, ETA:    96s[>>>>>>>>>>>                    ] 55/149, 1.0 task/s, elapsed: 55s, ETA:    94s[>>>>>>>>>>>                    ] 56/149, 1.0 task/s, elapsed: 55s, ETA:    91s[>>>>>>>>>>>                    ] 57/149, 1.0 task/s, elapsed: 56s, ETA:    91s[>>>>>>>>>>>>                   ] 58/149, 1.0 task/s, elapsed: 58s, ETA:    90s[>>>>>>>>>>>>                   ] 59/149, 1.0 task/s, elapsed: 59s, ETA:    91s[>>>>>>>>>>>>                   ] 60/149, 1.0 task/s, elapsed: 60s, ETA:    89s[>>>>>>>>>>>>                   ] 61/149, 1.0 task/s, elapsed: 62s, ETA:    89s[>>>>>>>>>>>>                   ] 62/149, 1.0 task/s, elapsed: 62s, ETA:    87s[>>>>>>>>>>>>>                  ] 63/149, 1.0 task/s, elapsed: 63s, ETA:    86s[>>>>>>>>>>>>>                  ] 64/149, 1.0 task/s, elapsed: 66s, ETA:    87s[>>>>>>>>>>>>>                  ] 65/149, 1.0 task/s, elapsed: 66s, ETA:    86s[>>>>>>>>>>>>>                  ] 66/149, 1.0 task/s, elapsed: 68s, ETA:    85s[>>>>>>>>>>>>>                  ] 67/149, 1.0 task/s, elapsed: 69s, ETA:    84s[>>>>>>>>>>>>>>                 ] 68/149, 1.0 task/s, elapsed: 69s, ETA:    82s[>>>>>>>>>>>>>>                 ] 69/149, 1.0 task/s, elapsed: 69s, ETA:    81s[>>>>>>>>>>>>>>                 ] 70/149, 1.0 task/s, elapsed: 71s, ETA:    80s[>>>>>>>>>>>>>>                 ] 71/149, 1.0 task/s, elapsed: 73s, ETA:    80s[>>>>>>>>>>>>>>                 ] 72/149, 1.0 task/s, elapsed: 75s, ETA:    81s[>>>>>>>>>>>>>>>                ] 73/149, 1.0 task/s, elapsed: 76s, ETA:    79s[>>>>>>>>>>>>>>>                ] 74/149, 1.0 task/s, elapsed: 76s, ETA:    77s[>>>>>>>>>>>>>>>                ] 75/149, 1.0 task/s, elapsed: 76s, ETA:    75s[>>>>>>>>>>>>>>>                ] 76/149, 1.0 task/s, elapsed: 77s, ETA:    74s[>>>>>>>>>>>>>>>>               ] 77/149, 1.0 task/s, elapsed: 80s, ETA:    75s[>>>>>>>>>>>>>>>>               ] 78/149, 1.0 task/s, elapsed: 81s, ETA:    74s[>>>>>>>>>>>>>>>>               ] 79/149, 1.0 task/s, elapsed: 83s, ETA:    73s[>>>>>>>>>>>>>>>>               ] 80/149, 1.0 task/s, elapsed: 84s, ETA:    72s[>>>>>>>>>>>>>>>>               ] 81/149, 1.0 task/s, elapsed: 85s, ETA:    71s[>>>>>>>>>>>>>>>>>              ] 82/149, 1.0 task/s, elapsed: 85s, ETA:    70s[>>>>>>>>>>>>>>>>>              ] 83/149, 1.0 task/s, elapsed: 87s, ETA:    69s[>>>>>>>>>>>>>>>>>              ] 84/149, 1.0 task/s, elapsed: 87s, ETA:    68s[>>>>>>>>>>>>>>>>>              ] 85/149, 1.0 task/s, elapsed: 88s, ETA:    66s[>>>>>>>>>>>>>>>>>              ] 86/149, 1.0 task/s, elapsed: 89s, ETA:    65s[>>>>>>>>>>>>>>>>>>             ] 87/149, 1.0 task/s, elapsed: 89s, ETA:    64s[>>>>>>>>>>>>>>>>>>             ] 88/149, 1.0 task/s, elapsed: 92s, ETA:    64s[>>>>>>>>>>>>>>>>>>             ] 89/149, 0.9 task/s, elapsed: 94s, ETA:    63s[>>>>>>>>>>>>>>>>>>             ] 90/149, 1.0 task/s, elapsed: 94s, ETA:    62s[>>>>>>>>>>>>>>>>>>             ] 91/149, 0.9 task/s, elapsed: 96s, ETA:    61s[>>>>>>>>>>>>>>>>>>>            ] 92/149, 1.0 task/s, elapsed: 97s, ETA:    60s[>>>>>>>>>>>>>>>>>>>            ] 93/149, 1.0 task/s, elapsed: 97s, ETA:    58s[>>>>>>>>>>>>>>>>>>>            ] 94/149, 1.0 task/s, elapsed: 97s, ETA:    57s[>>>>>>>>>>>>>>>>>>>            ] 95/149, 1.0 task/s, elapsed: 99s, ETA:    56s[>>>>>>>>>>>>>>>>>>>           ] 96/149, 1.0 task/s, elapsed: 100s, ETA:    55s[>>>>>>>>>>>>>>>>>>>           ] 97/149, 1.0 task/s, elapsed: 100s, ETA:    54s[>>>>>>>>>>>>>>>>>>>           ] 98/149, 1.0 task/s, elapsed: 101s, ETA:    53s[>>>>>>>>>>>>>>>>>>>           ] 99/149, 1.0 task/s, elapsed: 101s, ETA:    51s[>>>>>>>>>>>>>>>>>>>          ] 100/149, 1.0 task/s, elapsed: 102s, ETA:    50s[>>>>>>>>>>>>>>>>>>>          ] 101/149, 1.0 task/s, elapsed: 102s, ETA:    49s[>>>>>>>>>>>>>>>>>>>          ] 102/149, 1.0 task/s, elapsed: 103s, ETA:    47s[>>>>>>>>>>>>>>>>>>>>         ] 103/149, 1.0 task/s, elapsed: 103s, ETA:    46s[>>>>>>>>>>>>>>>>>>>>         ] 104/149, 1.0 task/s, elapsed: 106s, ETA:    46s[>>>>>>>>>>>>>>>>>>>>         ] 105/149, 1.0 task/s, elapsed: 107s, ETA:    45s[>>>>>>>>>>>>>>>>>>>>         ] 106/149, 1.0 task/s, elapsed: 107s, ETA:    44s[>>>>>>>>>>>>>>>>>>>>         ] 107/149, 1.0 task/s, elapsed: 109s, ETA:    43s[>>>>>>>>>>>>>>>>>>>>>        ] 108/149, 1.0 task/s, elapsed: 111s, ETA:    42s[>>>>>>>>>>>>>>>>>>>>>        ] 109/149, 1.0 task/s, elapsed: 111s, ETA:    41s[>>>>>>>>>>>>>>>>>>>>>        ] 110/149, 1.0 task/s, elapsed: 113s, ETA:    40s[>>>>>>>>>>>>>>>>>>>>>        ] 111/149, 1.0 task/s, elapsed: 114s, ETA:    39s[>>>>>>>>>>>>>>>>>>>>>        ] 112/149, 1.0 task/s, elapsed: 115s, ETA:    38s[>>>>>>>>>>>>>>>>>>>>>        ] 113/149, 1.0 task/s, elapsed: 115s, ETA:    37s[>>>>>>>>>>>>>>>>>>>>>>       ] 114/149, 1.0 task/s, elapsed: 118s, ETA:    36s[>>>>>>>>>>>>>>>>>>>>>>       ] 115/149, 1.0 task/s, elapsed: 118s, ETA:    35s[>>>>>>>>>>>>>>>>>>>>>>       ] 116/149, 0.9 task/s, elapsed: 122s, ETA:    35s[>>>>>>>>>>>>>>>>>>>>>>       ] 117/149, 0.9 task/s, elapsed: 123s, ETA:    34s[>>>>>>>>>>>>>>>>>>>>>>       ] 118/149, 0.9 task/s, elapsed: 124s, ETA:    33s[>>>>>>>>>>>>>>>>>>>>>>>      ] 119/149, 1.0 task/s, elapsed: 125s, ETA:    31s[>>>>>>>>>>>>>>>>>>>>>>>      ] 120/149, 1.0 task/s, elapsed: 126s, ETA:    31s[>>>>>>>>>>>>>>>>>>>>>>>      ] 121/149, 1.0 task/s, elapsed: 127s, ETA:    29s[>>>>>>>>>>>>>>>>>>>>>>>      ] 122/149, 1.0 task/s, elapsed: 127s, ETA:    28s[>>>>>>>>>>>>>>>>>>>>>>>      ] 123/149, 1.0 task/s, elapsed: 129s, ETA:    27s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 124/149, 1.0 task/s, elapsed: 129s, ETA:    26s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 125/149, 1.0 task/s, elapsed: 129s, ETA:    25s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 126/149, 1.0 task/s, elapsed: 130s, ETA:    24s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 127/149, 1.0 task/s, elapsed: 133s, ETA:    23s[>>>>>>>>>>>>>>>>>>>>>>>>     ] 128/149, 1.0 task/s, elapsed: 134s, ETA:    22s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 129/149, 1.0 task/s, elapsed: 135s, ETA:    21s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 130/149, 1.0 task/s, elapsed: 135s, ETA:    20s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 131/149, 1.0 task/s, elapsed: 136s, ETA:    19s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 132/149, 1.0 task/s, elapsed: 137s, ETA:    18s[>>>>>>>>>>>>>>>>>>>>>>>>>    ] 133/149, 1.0 task/s, elapsed: 137s, ETA:    17s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 134/149, 1.0 task/s, elapsed: 138s, ETA:    15s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 135/149, 1.0 task/s, elapsed: 140s, ETA:    15s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 136/149, 1.0 task/s, elapsed: 140s, ETA:    13s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 137/149, 1.0 task/s, elapsed: 141s, ETA:    12s[>>>>>>>>>>>>>>>>>>>>>>>>>>   ] 138/149, 1.0 task/s, elapsed: 142s, ETA:    11s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 139/149, 1.0 task/s, elapsed: 143s, ETA:    10s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 140/149, 1.0 task/s, elapsed: 144s, ETA:     9s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 141/149, 1.0 task/s, elapsed: 145s, ETA:     8s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 142/149, 1.0 task/s, elapsed: 145s, ETA:     7s[>>>>>>>>>>>>>>>>>>>>>>>>>>>  ] 143/149, 1.0 task/s, elapsed: 146s, ETA:     6s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 144/149, 1.0 task/s, elapsed: 151s, ETA:     5s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 145/149, 1.0 task/s, elapsed: 152s, ETA:     4s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 146/149, 1.0 task/s, elapsed: 152s, ETA:     3s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 147/149, 1.0 task/s, elapsed: 153s, ETA:     2s[>>>>>>>>>>>>>>>>>>>>>>>>>>>> ] 148/149, 1.0 task/s, elapsed: 153s, ETA:     1s[>>>>>>>>>>>>>>>>>>>>>>>>>>>>>] 149/149, 1.0 task/s, elapsed: 154s, ETA:     0s2022-03-07 11:57:07,395 - mmdet - INFO - Evaluating bbox...
+2022-03-07 11:57:12,059 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.2762
+2022-03-07 11:57:12,059 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.2766
+2022-03-07 11:57:12,059 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.3537
+2022-03-07 11:57:12,059 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.4158
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.3239
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.4282
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.1371
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.1380
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.1886
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.2159
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.1871
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.1261
+2022-03-07 11:57:12,060 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0048
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0048
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0139
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0031
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0073
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0022
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.5049
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.5044
+2022-03-07 11:57:12,061 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.4268
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.6588
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.6534
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.5556
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.3510
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.3515
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.2719
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.5206
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.4900
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.2963
+2022-03-07 11:57:12,062 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:12,063 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0423
+2022-03-07 11:57:12,063 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0424
+2022-03-07 11:57:12,063 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0332
+2022-03-07 11:57:12,063 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0529
+2022-03-07 11:57:12,063 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0996
+2022-03-07 11:57:12,063 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0370
+2022-03-07 11:57:12,063 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:12,063 - mmdet - INFO - Evaluating segm...
+Loading and preparing results...
+DONE (t=0.00s)
+creating index...
+index created!
+{'cocoGt': <mmdet.datasets.api_wrappers.coco_api.COCO object at 0x7f09ce1daf50>, 'cocoDt': <pycocotools.coco.COCO object at 0x7f09acc69f10>, 'evalImgs': defaultdict(<class 'list'>, {}), 'eval': {}, '_gts': defaultdict(<class 'list'>, {}), '_dts': defaultdict(<class 'list'>, {}), 'params': <huicv.evaluation.expand_cocofmt_eval.ExpandParam object at 0x7f09ac697a10>, '_paramsEval': {}, 'stats': [], 'ious': {}, 'use_ignore_attr': True, 'use_iod_for_ignore': True, 'ignore_uncertain': True, 'iod_th_of_iou_f': <function <lambda> at 0x7f09ad7f63b0>}
+{'evaluate_standard': 'tiny', 'catIds': [0], 'iouThrs': array([0.25, 0.5 , 0.75]), 'recThrs': array([0.  , 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1 ,
+       0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2 , 0.21,
+       0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3 , 0.31, 0.32,
+       0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4 , 0.41, 0.42, 0.43,
+       0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.5 , 0.51, 0.52, 0.53, 0.54,
+       0.55, 0.56, 0.57, 0.58, 0.59, 0.6 , 0.61, 0.62, 0.63, 0.64, 0.65,
+       0.66, 0.67, 0.68, 0.69, 0.7 , 0.71, 0.72, 0.73, 0.74, 0.75, 0.76,
+       0.77, 0.78, 0.79, 0.8 , 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87,
+       0.88, 0.89, 0.9 , 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98,
+       0.99, 1.  ]), 'maxDets': [1000], 'areaRng': [[1, 10000000000.0], [1, 400], [1, 64], [64, 144], [144, 400], [400, 1024], [1024, 10000000000.0]], 'areaRngLbl': ['all', 'tiny', 'tiny1', 'tiny2', 'tiny3', 'small', 'reasonable'], 'useCats': 1, 'iouType': 'bbox', 'useSegm': None}
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=4.53s).
+Accumulating evaluation results...
+DONE (t=0.02s).
+ Average Precision  (AP) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.2762
+ Average Precision  (AP) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.2766
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.3537
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.4158
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.3239
+ Average Precision  (AP) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.4282
+ Average Precision  (AP) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.1371
+ Average Precision  (AP) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.1380
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.1886
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.2159
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.1871
+ Average Precision  (AP) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.1261
+ Average Precision  (AP) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0048
+ Average Precision  (AP) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0048
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0139
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0031
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0073
+ Average Precision  (AP) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0022
+ Average Precision  (AP) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.5049
+ Average Recall     (AR) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.5044
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.4268
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.6588
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.6534
+ Average Recall     (AR) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.5556
+ Average Recall     (AR) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.3510
+ Average Recall     (AR) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.3515
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.2719
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.5206
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.4900
+ Average Recall     (AR) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.2963
+ Average Recall     (AR) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0423
+ Average Recall     (AR) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0424
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0332
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0529
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0996
+ Average Recall     (AR) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0370
+ Average Recall     (AR) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+Loading and preparing results...
+DONE (t=0.06s)
+creating index...
+index created!
+{'cocoGt': <mmdet.datasets.api_wrappers.coco_api.COCO object at 0x7f09ce1daf50>, 'cocoDt': <pycocotools.coco.COCO object at 0x7f09ace77f50>, 'evalImgs': defaultdict(<class 'list'>, {}), 'eval': {}, '_gts': defaultdict(<class 'list'>, {}), '_dts': defaultdict(<class 'list'>, {}), 'params': <huicv.evaluation.expand_cocofmt_eval.ExpandParam object at 0x7f09acd43890>, '_paramsEval': {}, 'stats': [], 'ious': {}, 'use_ignore_attr': True, 'use_iod_for_ignore': True, 'ignore_uncertain': True, 'iod_th_of_iou_f': <function <lambda> at 0x7f09add374d0>}
+{'evaluate_standard': 'tiny', 'catIds': [0], 'iouThrs': array([0.25, 0.5 , 0.75]), 'recThrs': array([0.  , 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1 ,
+       0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2 , 0.21,
+       0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.3 , 0.31, 0.32,
+       0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.4 , 0.41, 0.42, 0.43,
+       0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.5 , 0.51, 0.52, 0.53, 0.54,
+       0.55, 0.56, 0.57, 0.58, 0.59, 0.6 , 0.61, 0.62, 0.63, 0.64, 0.65,
+       0.66, 0.67, 0.68, 0.69, 0.7 , 0.71, 0.72, 0.73, 0.74, 0.75, 0.76,
+       0.77, 0.78, 0.79, 0.8 , 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87,
+       0.88, 0.89, 0.9 , 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98,
+       0.99, 1.  ]), 'maxDets': [1000], 'areaRng': [[1, 10000000000.0], [1, 400], [1, 64], [64, 144], [144, 400], [400, 1024], [1024, 10000000000.0]], 'areaRngLbl': ['all', 'tiny', 'tiny1', 'tiny2', 'tiny3', 'small', 'reasonable'], 'useCats': 1, 'iouType': 'segm', 'useSegm': None}
+Running per image evaluation...
+Evaluate annotation type *segm*
+DONE (t=4.46s).
+Accumulating evaluation results...
+DONE (t=0.02s).
+ Average Precision  (AP) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.2648
+ Average Precision  (AP) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.2622
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.2121
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.4534
+ Average Precision  (AP) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.3670
+ Average Precision  (AP) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.4939
+ Average Precision  (AP) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.1277
+ Average Precision  (AP) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.1287
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.0780
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.3009
+ Average Precision  (AP) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.2484
+ Average Precision  (AP) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.1189
+ Average Precision  (AP) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/datasets/cocofmt.py:301: UserWarning: The key "bbox" is deleted for more accurate mask AP of small/medium/large instances since v2.12.0. This does not change the overall mAP calculation.
+  UserWarning)
+2022-03-07 11:57:16,638 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.2648
+2022-03-07 11:57:16,639 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.2622
+2022-03-07 11:57:16,639 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.2121
+2022-03-07 11:57:16,639 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.4534
+2022-03-07 11:57:16,639 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.3670
+2022-03-07 11:57:16,639 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.4939
+2022-03-07 11:57:16,639 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:16,639 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.1277
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.1287
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.0780
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.3009
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.2484
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.1189
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0046
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0046
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0015
+2022-03-07 11:57:16,640 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0042
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0073
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0218
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Precision  (AP) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.4810
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.4794
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.3990
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.6441
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.6255
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.6296
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:16,641 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.3263
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.3266
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.2453
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.5029
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.4661
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.2963
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0415
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0408
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0325
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0559
+2022-03-07 11:57:16,642 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0637
+2022-03-07 11:57:16,643 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.1111
+2022-03-07 11:57:16,643 - mmdet - INFO -  Average Recall     (AR) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:16,673 - mmdet - INFO - Exp name: mask_rcnn_r50_fpn_2x_DDRMa_Albu.py
+2022-03-07 11:57:16,674 - mmdet - INFO - Epoch(val) [2][149]	bbox_mAP: 0.2760, bbox_mAP_50: 0.2770, bbox_mAP_75: 0.3540, bbox_mAP_s: 0.4160, bbox_mAP_m: 0.3240, bbox_mAP_l: 0.4280, bbox_mAP_copypaste: 0.276 0.277 0.354 0.416 0.324 0.428, segm_mAP: 0.2650, segm_mAP_50: 0.2620, segm_mAP_75: 0.2120, segm_mAP_s: 0.4530, segm_mAP_m: 0.3670, segm_mAP_l: 0.4940, segm_mAP_copypaste: 0.265 0.262 0.212 0.453 0.367 0.494
+
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0046
+ Average Precision  (AP) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0046
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0015
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0042
+ Average Precision  (AP) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0073
+ Average Precision  (AP) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.0218
+ Average Precision  (AP) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.25      | area=   all | maxDets=1000 ] = 0.4810
+ Average Recall     (AR) @[ IoU=0.25      | area=  tiny | maxDets=1000 ] = 0.4794
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny1 | maxDets=1000 ] = 0.3990
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny2 | maxDets=1000 ] = 0.6441
+ Average Recall     (AR) @[ IoU=0.25      | area= tiny3 | maxDets=1000 ] = 0.6255
+ Average Recall     (AR) @[ IoU=0.25      | area= small | maxDets=1000 ] = 0.6296
+ Average Recall     (AR) @[ IoU=0.25      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.50      | area=   all | maxDets=1000 ] = 0.3263
+ Average Recall     (AR) @[ IoU=0.50      | area=  tiny | maxDets=1000 ] = 0.3266
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny1 | maxDets=1000 ] = 0.2453
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny2 | maxDets=1000 ] = 0.5029
+ Average Recall     (AR) @[ IoU=0.50      | area= tiny3 | maxDets=1000 ] = 0.4661
+ Average Recall     (AR) @[ IoU=0.50      | area= small | maxDets=1000 ] = 0.2963
+ Average Recall     (AR) @[ IoU=0.50      | area=reasonable | maxDets=1000 ] = -1.0000
+ Average Recall     (AR) @[ IoU=0.75      | area=   all | maxDets=1000 ] = 0.0415
+ Average Recall     (AR) @[ IoU=0.75      | area=  tiny | maxDets=1000 ] = 0.0408
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny1 | maxDets=1000 ] = 0.0325
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny2 | maxDets=1000 ] = 0.0559
+ Average Recall     (AR) @[ IoU=0.75      | area= tiny3 | maxDets=1000 ] = 0.0637
+ Average Recall     (AR) @[ IoU=0.75      | area= small | maxDets=1000 ] = 0.1111
+ Average Recall     (AR) @[ IoU=0.75      | area=reasonable | maxDets=1000 ] = -1.0000
+2022-03-07 11:57:35,457 - mmdet - INFO - Epoch [3][50/468]	lr: 2.000e-02, eta: 0:55:58, time: 0.374, data_time: 0.056, memory: 5687, loss_rpn_cls: 0.0219, loss_rpn_bbox: 0.0148, loss_cls: 0.0598, acc: 98.2461, loss_bbox: 0.0482, loss_mask: 0.4842, loss: 0.6289
+2022-03-07 11:57:51,954 - mmdet - INFO - Epoch [3][100/468]	lr: 2.000e-02, eta: 0:55:42, time: 0.330, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0236, loss_rpn_bbox: 0.0157, loss_cls: 0.0542, acc: 98.3760, loss_bbox: 0.0429, loss_mask: 0.4842, loss: 0.6206
+2022-03-07 11:58:08,349 - mmdet - INFO - Epoch [3][150/468]	lr: 2.000e-02, eta: 0:55:26, time: 0.328, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0270, loss_rpn_bbox: 0.0173, loss_cls: 0.0653, acc: 97.9668, loss_bbox: 0.0543, loss_mask: 0.4662, loss: 0.6302
+2022-03-07 11:58:24,533 - mmdet - INFO - Epoch [3][200/468]	lr: 2.000e-02, eta: 0:55:08, time: 0.324, data_time: 0.011, memory: 5687, loss_rpn_cls: 0.0276, loss_rpn_bbox: 0.0158, loss_cls: 0.0638, acc: 98.1816, loss_bbox: 0.0490, loss_mask: 0.4780, loss: 0.6342
+2022-03-07 11:58:41,240 - mmdet - INFO - Epoch [3][250/468]	lr: 2.000e-02, eta: 0:54:54, time: 0.334, data_time: 0.013, memory: 5687, loss_rpn_cls: 0.0326, loss_rpn_bbox: 0.0204, loss_cls: 0.0810, acc: 97.5527, loss_bbox: 0.0695, loss_mask: 0.4663, loss: 0.6699
+2022-03-07 11:58:57,692 - mmdet - INFO - Epoch [3][300/468]	lr: 2.000e-02, eta: 0:54:38, time: 0.329, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0228, loss_rpn_bbox: 0.0161, loss_cls: 0.0668, acc: 97.8789, loss_bbox: 0.0594, loss_mask: 0.4636, loss: 0.6287
+2022-03-07 11:59:14,225 - mmdet - INFO - Epoch [3][350/468]	lr: 2.000e-02, eta: 0:54:23, time: 0.331, data_time: 0.012, memory: 5687, loss_rpn_cls: 0.0274, loss_rpn_bbox: 0.0187, loss_cls: 0.0729, acc: 97.7686, loss_bbox: 0.0642, loss_mask: 0.4699, loss: 0.6532
+2022-03-07 11:59:31,092 - mmdet - INFO - Epoch [3][400/468]	lr: 2.000e-02, eta: 0:54:10, time: 0.337, data_time: 0.014, memory: 5687, loss_rpn_cls: 0.0287, loss_rpn_bbox: 0.0204, loss_cls: 0.0822, acc: 97.3564, loss_bbox: 0.0729, loss_mask: 0.4668, loss: 0.6711
+2022-03-07 11:59:47,629 - mmdet - INFO - Epoch [3][450/468]	lr: 2.000e-02, eta: 0:53:54, time: 0.331, data_time: 0.013, memory: 5687, loss_rpn_cls: 0.0278, loss_rpn_bbox: 0.0200, loss_cls: 0.0771, acc: 97.4678, loss_bbox: 0.0692, loss_mask: 0.4576, loss: 0.6517
+2022-03-07 11:59:53,490 - mmdet - INFO - Saving checkpoint at 3 epochs
+[                                                  ] 0/149, elapsed: 0s, ETA:[                                 ] 1/149, 0.1 task/s, elapsed: 8s, ETA:  1237s[                                ] 2/149, 0.1 task/s, elapsed: 17s, ETA:  1284s[                                ] 3/149, 0.2 task/s, elapsed: 20s, ETA:   957s[                                ] 4/149, 0.2 task/s, elapsed: 22s, ETA:   782s[>                               ] 5/149, 0.2 task/s, elapsed: 24s, ETA:   684s[>                               ] 6/149, 0.2 task/s, elapsed: 26s, ETA:   618s[>                               ] 7/149, 0.3 task/s, elapsed: 27s, ETA:   554s[>                               ] 8/149, 0.2 task/s, elapsed: 41s, ETA:   714s[>                               ] 9/149, 0.2 task/s, elapsed: 42s, ETA:   646s[>>                             ] 10/149, 0.2 task/s, elapsed: 53s, ETA:   735s[>>                             ] 11/149, 0.2 task/s, elapsed: 55s, ETA:   693s[>>                             ] 12/149, 0.2 task/s, elapsed: 58s, ETA:   662s[>>                             ] 13/149, 0.2 task/s, elapsed: 59s, ETA:   614s[>>                             ] 14/149, 0.2 task/s, elapsed: 60s, ETA:   579s[>>>                            ] 15/149, 0.2 task/s, elapsed: 61s, ETA:   541s[>>>                            ] 16/149, 0.2 task/s, elapsed: 67s, ETA:   561s[>>>                            ] 17/149, 0.2 task/s, elapsed: 79s, ETA:   614s[>>>                            ] 18/149, 0.2 task/s, elapsed: 81s, ETA:   592s[>>>                            ] 19/149, 0.2 task/s, elapsed: 82s, ETA:   562s[>>>>                           ] 20/149, 0.2 task/s, elapsed: 84s, ETA:   541s[>>>>                           ] 21/149, 0.2 task/s, elapsed: 87s, ETA:   528s[>>>>                           ] 22/149, 0.2 task/s, elapsed: 88s, ETA:   511s[>>>>                           ] 23/149, 0.3 task/s, elapsed: 92s, ETA:   502s[>>>>                           ] 24/149, 0.3 task/s, elapsed: 93s, ETA:   485s[>>>>>                          ] 25/149, 0.3 task/s, elapsed: 96s, ETA:   474s[>>>>>                          ] 26/149, 0.3 task/s, elapsed: 97s, ETA:   459s[>>>>>                         ] 27/149, 0.3 task/s, elapsed: 102s, ETA:   460s[>>>>>                         ] 28/149, 0.3 task/s, elapsed: 104s, ETA:   450s[>>>>>                         ] 29/149, 0.3 task/s, elapsed: 107s, ETA:   442s[>>>>>>                        ] 30/149, 0.3 task/s, elapsed: 110s, ETA:   436s[>>>>>>                        ] 31/149, 0.3 task/s, elapsed: 111s, ETA:   423s[>>>>>>                        ] 32/149, 0.3 task/s, elapsed: 114s, ETA:   416s[>>>>>>                        ] 33/149, 0.3 task/s, elapsed: 116s, ETA:   408s[>>>>>>                        ] 34/149, 0.3 task/s, elapsed: 119s, ETA:   402sCorrupt JPEG data: 36 extraneous bytes before marker 0xd9
+[>>>>>>>                       ] 35/149, 0.3 task/s, elapsed: 120s, ETA:   390s[>>>>>>>                       ] 36/149, 0.3 task/s, elapsed: 133s, ETA:   416s[>>>>>>>                       ] 37/149, 0.3 task/s, elapsed: 133s, ETA:   403s[>>>>>>>                       ] 38/149, 0.3 task/s, elapsed: 136s, ETA:   397s[>>>>>>>                       ] 39/149, 0.3 task/s, elapsed: 137s, ETA:   388s[>>>>>>>>                      ] 40/149, 0.3 task/s, elapsed: 140s, ETA:   382s[>>>>>>>>                      ] 41/149, 0.3 task/s, elapsed: 143s, ETA:   378s[>>>>>>>>                      ] 42/149, 0.3 task/s, elapsed: 149s, ETA:   380s[>>>>>>>>                      ] 43/149, 0.3 task/s, elapsed: 152s, ETA:   374s[>>>>>>>>                      ] 44/149, 0.3 task/s, elapsed: 156s, ETA:   373s[>>>>>>>>>                     ] 45/149, 0.3 task/s, elapsed: 158s, ETA:   366s[>>>>>>>>>                     ] 46/149, 0.3 task/s, elapsed: 161s, ETA:   360s[>>>>>>>>>                     ] 47/149, 0.3 task/s, elapsed: 163s, ETA:   355s[>>>>>>>>>                     ] 48/149, 0.3 task/s, elapsed: 166s, ETA:   349s[>>>>>>>>>                     ] 49/149, 0.3 task/s, elapsed: 167s, ETA:   340s[>>>>>>>>>>                    ] 50/149, 0.3 task/s, elapsed: 170s, ETA:   336s[>>>>>>>>>>                    ] 51/149, 0.3 task/s, elapsed: 172s, ETA:   331s[>>>>>>>>>>                    ] 52/149, 0.3 task/s, elapsed: 173s, ETA:   323s[>>>>>>>>>>                    ] 53/149, 0.3 task/s, elapsed: 178s, ETA:   322s[>>>>>>>>>>                    ] 54/149, 0.3 task/s, elapsed: 181s, ETA:   319s[>>>>>>>>>>>                   ] 55/149, 0.3 task/s, elapsed: 182s, ETA:   311s[>>>>>>>>>>>                   ] 56/149, 0.3 task/s, elapsed: 183s, ETA:   304s[>>>>>>>>>>>                   ] 57/149, 0.3 task/s, elapsed: 185s, ETA:   298s[>>>>>>>>>>>                   ] 58/149, 0.3 task/s, elapsed: 188s, ETA:   295s[>>>>>>>>>>>                   ] 59/149, 0.3 task/s, elapsed: 194s, ETA:   296s[>>>>>>>>>>>>                  ] 60/149, 0.3 task/s, elapsed: 199s, ETA:   295s[>>>>>>>>>>>>                  ] 61/149, 0.3 task/s, elapsed: 210s, ETA:   303s[>>>>>>>>>>>>                  ] 62/149, 0.3 task/s, elapsed: 211s, ETA:   296s[>>>>>>>>>>>>                  ] 63/149, 0.3 task/s, elapsed: 212s, ETA:   290s[>>>>>>>>>>>>                  ] 64/149, 0.3 task/s, elapsed: 222s, ETA:   294s[>>>>>>>>>>>>>                 ] 65/149, 0.3 task/s, elapsed: 223s, ETA:   288s[>>>>>>>>>>>>>                 ] 66/149, 0.3 task/s, elapsed: 226s, ETA:   284s[>>>>>>>>>>>>>                 ] 67/149, 0.3 task/s, elapsed: 228s, ETA:   279s[>>>>>>>>>>>>>                 ] 68/149, 0.3 task/s, elapsed: 229s, ETA:   273s[>>>>>>>>>>>>>                 ] 69/149, 0.3 task/s, elapsed: 230s, ETA:   266s[>>>>>>>>>>>>>>                ] 70/149, 0.3 task/s, elapsed: 233s, ETA:   262s[>>>>>>>>>>>>>>                ] 71/149, 0.3 task/s, elapsed: 236s, ETA:   260s[>>>>>>>>>>>>>>                ] 72/149, 0.3 task/s, elapsed: 245s, ETA:   262s[>>>>>>>>>>>>>>                ] 73/149, 0.3 task/s, elapsed: 246s, ETA:   256s[>>>>>>>>>>>>>>                ] 74/149, 0.3 task/s, elapsed: 247s, ETA:   250s[>>>>>>>>>>>>>>>               ] 75/149, 0.3 task/s, elapsed: 247s, ETA:   244s[>>>>>>>>>>>>>>>               ] 76/149, 0.3 task/s, elapsed: 250s, ETA:   240s[>>>>>>>>>>>>>>>               ] 77/149, 0.3 task/s, elapsed: 260s, ETA:   243s[>>>>>>>>>>>>>>>               ] 78/149, 0.3 task/s, elapsed: 263s, ETA:   239s[>>>>>>>>>>>>>>>               ] 79/149, 0.3 task/s, elapsed: 266s, ETA:   236s[>>>>>>>>>>>>>>>>              ] 80/149, 0.3 task/s, elapsed: 268s, ETA:   231s[>>>>>>>>>>>>>>>>              ] 81/149, 0.3 task/s, elapsed: 270s, ETA:   227s[>>>>>>>>>>>>>>>>              ] 82/149, 0.3 task/s, elapsed: 272s, ETA:   222s[>>>>>>>>>>>>>>>>              ] 83/149, 0.3 task/s, elapsed: 275s, ETA:   219s[>>>>>>>>>>>>>>>>              ] 84/149, 0.3 task/s, elapsed: 277s, ETA:   214s[>>>>>>>>>>>>>>>>>             ] 85/149, 0.3 task/s, elapsed: 280s, ETA:   211s[>>>>>>>>>>>>>>>>>             ] 86/149, 0.3 task/s, elapsed: 281s, ETA:   206s[>>>>>>>>>>>>>>>>>             ] 87/149, 0.3 task/s, elapsed: 283s, ETA:   202s[>>>>>>>>>>>>>>>>>             ] 88/149, 0.3 task/s, elapsed: 286s, ETA:   198s[>>>>>>>>>>>>>>>>>             ] 89/149, 0.3 task/s, elapsed: 295s, ETA:   199s[>>>>>>>>>>>>>>>>>>            ] 90/149, 0.3 task/s, elapsed: 295s, ETA:   194sTraceback (most recent call last):
+  File "./tools/train.py", line 188, in <module>
+    main()
+  File "./tools/train.py", line 184, in main
+    meta=meta)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/apis/train.py", line 170, in train_detector
+    runner.run(data_loaders, cfg.workflow)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/epoch_based_runner.py", line 127, in run
+    epoch_runner(data_loaders[i], **kwargs)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/epoch_based_runner.py", line 54, in train
+    self.call_hook('after_train_epoch')
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/base_runner.py", line 307, in call_hook
+    getattr(hook, fn_name)(self)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/hooks/evaluation.py", line 220, in after_train_epoch
+    self._do_evaluate(runner)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/core/evaluation/eval_hooks.py", line 32, in _do_evaluate
+    results = single_gpu_test(runner.model, self.dataloader, show=False)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/apis/test.py", line 27, in single_gpu_test
+    result = model(return_loss=False, rescale=True, **data)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/torch/nn/modules/module.py", line 727, in _call_impl
+    result = self.forward(*input, **kwargs)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/parallel/data_parallel.py", line 42, in forward
+    return super().forward(*inputs, **kwargs)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/torch/nn/parallel/data_parallel.py", line 159, in forward
+    return self.module(*inputs[0], **kwargs[0])
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/torch/nn/modules/module.py", line 727, in _call_impl
+    result = self.forward(*input, **kwargs)
+  File "/home/victoria/anaconda3/envs/open-mmlab/lib/python3.7/site-packages/mmcv/runner/fp16_utils.py", line 98, in new_func
+    return old_func(*args, **kwargs)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/detectors/base.py", line 173, in forward
+    return self.forward_test(img, img_metas, **kwargs)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/detectors/base.py", line 146, in forward_test
+    return self.simple_test(imgs[0], img_metas[0], **kwargs)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/detectors/two_stage.py", line 177, in simple_test
+    x, proposal_list, img_metas, rescale=rescale)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/roi_heads/standard_roi_head.py", line 243, in simple_test
+    x, img_metas, det_bboxes, det_labels, rescale=rescale)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/roi_heads/test_mixins.py", line 308, in simple_test_mask
+    ori_shapes[i], scale_factors[i], rescale)
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/roi_heads/mask_heads/fcn_mask_head.py", line 297, in get_seg_masks
+    skip_empty=device.type == 'cpu')
+  File "/HDD-8T/jinxiaoqiang/TOV_mmdetection/mmdet/models/roi_heads/mask_heads/fcn_mask_head.py", line 402, in _do_paste_mask
+    grid = torch.stack([gx, gy], dim=3)
+RuntimeError: CUDA out of memory. Tried to allocate 2.00 GiB (GPU 0; 10.92 GiB total capacity; 5.50 GiB already allocated; 252.62 MiB free; 10.05 GiB reserved in total by PyTorch)
