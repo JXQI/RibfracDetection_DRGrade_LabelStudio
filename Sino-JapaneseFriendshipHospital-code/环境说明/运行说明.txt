@@ -1,0 +1,32 @@
+1. 首先安装python环境
+conda install --yes --file requirements.txt
+
+
+2.安装google浏览器，并且对照其版本安装浏览器驱动
+ （需要注意浏览器驱动需要和浏览器版本对应上）
+参考：https://cloud.tencent.com/developer/article/2098240
+
+(目前浏览器版本：109.0.5414.120 (正式版本) （64 位） (cohort: Windows 7) ， 驱动chromedriver.exe)
+
+
+3.将浏览器驱动的exe文件防止到python.exe的位置
+例如放在这个目录下：C:\ProgramData\Anaconda3\envs\py37
+（不然会导致启动浏览器报错）
+
+
+
+目前两个机器的环境配置：
+（1）左边的机器，环境在下边的目录，注意在pycharm里边配置
+C:\ProgramData\Anaconda3\envs\py37
+
+（2）右边
+
+
+
+
+
+
+
+程序使用说明：
+get_data5.py  单线程运行
+get_data_mulprocesses_new.py 多进程运行，可以配置相关参数
