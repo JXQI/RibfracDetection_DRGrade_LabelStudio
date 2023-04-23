@@ -10,29 +10,30 @@
 数据集：  
 论文：  
 ### 2.1 眼底图像病灶检测 
-代码：  
-运行方式：  
-检测微动脉瘤：  
+代码:<br>
+运行方式:<br>
+检测微动脉瘤:<br>  
   `python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma.py`<br>
-检测所有病灶：  
+检测所有病灶:<br>  
   `python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_DDRALL.py`<br>
 仅仅检测有分类标注的检测数据集：  
   `python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma_ImageCls.py`<br>
 
   
 ### 2.2 眼底图像分级-检测模型+Dpformer<br>
-代码：  
-运行方式：  
+代码:seeing-without-looking-master_new<br>
+运行方式:<br>  
+  `python tools/train_transfomer_union.py ./configs/fcos_all_patchscores.json`<br>
 
 
 
 ### 2.3 眼底图像分级-分类模型热图+Transformer<br>
-代码：DRClassifiar<br>
-运行方式：  
+代码:DRClassifiar<br>
+运行方式:<br> 
   `python tools/train_transfomer_union.py ./configs/fcos_all_patchscores.json`<br>
-单独ResNet50分类：  
+单独ResNet50分类:<br>  
   `python tools/train_model_cnn.py ./configs/resnet50_vit_cnn_224.py`<br>
-ResNet50热图结合Transformer分类：  
+ResNet50热图结合Transformer分类:<br>  
   `python tools/train_model_union.py ./configs/resnet50_vit_union_224.py`<br>
 
 
