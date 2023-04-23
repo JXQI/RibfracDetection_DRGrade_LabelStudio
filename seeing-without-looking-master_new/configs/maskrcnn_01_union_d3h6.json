@@ -1,0 +1,21 @@
+{
+    "input_size": 7,
+    "channel": 2048,
+    "channel2": 8,
+    "shuffle_rate": 0.75,
+
+    "depth": 3,
+    "heads": 6,
+    "dropout": 0.3,
+    "emb_dropout": 0.1,
+
+
+    "batch_size": 512,
+    "val_batch_size": 512,
+    "learning_rate": 0.00001,
+    "lr_scheduler": true,
+    "n_epochs": 150,
+
+    "weight": [0.1, 0.5],
+    "num_classes": 2
+}
