@@ -38,7 +38,7 @@ ResNet50热图结合Transformer分类:<br>
 
 
 ### 2.4 中日友好医学相关<br>
-代码: Sino-JapaneseFriendshipHospital<br>
+代码: Sino-JapaneseFriendshipHospital-code<br>
 
 
 
