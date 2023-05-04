@@ -39,6 +39,7 @@ ResNet50热图结合Transformer分类:<br>
 
 ### 2.4 中日友好医学相关<br>
 代码: Sino-JapaneseFriendshipHospital-code<br>
+数据集: 全部文件/1-训练数据/94-其他医学/中日友好医院OCTA数据/OCTA数据 (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)
 
 
 
