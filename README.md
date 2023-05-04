@@ -23,7 +23,7 @@
 ##### 运行方式:<br>
 &emsp;&emsp;检测微动脉瘤:<br>
 &emsp;&emsp;`python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma.py`<br>
-检测所有病灶:<br>
+&emsp;&emsp;检测所有病灶:<br>
 &emsp;&emsp;`python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_DDRALL.py`<br>
 &emsp;&emsp;仅仅检测有分类标注的检测数据集:<br>
 &emsp;&emsp;`python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma_ImageCls.py`<br>
