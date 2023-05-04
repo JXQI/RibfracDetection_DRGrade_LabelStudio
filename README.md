@@ -19,7 +19,7 @@
 `python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma.py`<br>
 检测所有病灶:<br>
 `python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_DDRALL.py`<br>
-仅仅检测有分类标注的检测数据集:
+仅仅检测有分类标注的检测数据集:<br>
 `python tools/train.py configs2/TinyPerson/base/faster_rcnn_r50_fpn_1x_TinyPerson640_ma_ImageCls.py`<br>
 
   
