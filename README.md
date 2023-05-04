@@ -2,7 +2,7 @@
 ## 1.骨折检测相关：  
 代码: [medicaldetectiontoolkit](https://github.com/JXQI/medicaldetectiontoolkit)<br>  
 数据集: [RibFrac数据集](https://ribfrac.grand-challenge.org/overview/)   或<br>
- <t>百度网盘：全部文件/1-训练数据/94-其他医学/医学数据Mura/ribfrac (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)<br>
+ &emsp;&emsp;百度网盘：全部文件/1-训练数据/94-其他医学/医学数据Mura/ribfrac (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)<br>
 
 论文: [用于CT图像细小骨折检测的全局注意力多任务网络方法](https://docs.qq.com/pdf/DYXpXdlJIaktMWHVR?)
 
@@ -10,7 +10,7 @@
 
 ## 2.眼底图像检测和眼底图像分级   
 数据集: [DDR数据集](https://github.com/nkicsl/DDR-dataset)  或<br>
-<t>百度网盘：全部文件/1-训练数据/94-其他医学/医学数据Mura/DDR dataset (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)<br>
+&emsp;&emsp;百度网盘：全部文件/1-训练数据/94-其他医学/医学数据Mura/DDR dataset (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)<br>
 论文: [微小病灶检测及眼底图像分级](https://docs.qq.com/pdf/DYWV1UFNwcFpkYXJz?)  
 ### 2.1 眼底图像病灶检测 
 代码: TOV_mmdetection<br>
@@ -40,7 +40,7 @@ ResNet50热图结合Transformer分类:<br>
 `python tools/train_model_union.py ./configs/resnet50_vit_union_224.py`<br>
 
 
-### 2.4 中日友好医学相关<br>
+## 3 中日友好医学相关<br>
 代码: Sino-JapaneseFriendshipHospital-code<br>
 数据集: 全部文件/1-训练数据/94-其他医学/中日友好医院OCTA数据/OCTA数据 (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)
 
