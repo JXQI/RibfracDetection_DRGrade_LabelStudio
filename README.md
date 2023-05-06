@@ -15,23 +15,24 @@ cd RibfracDetection<br>
 virtualenv -p python3.7 mdt
 source mdt/bin/activate
 python setup.py install
+
+# 或者可以用conda自己创建（比较推荐）
 ```
-或者可以用conda自己创建（比较推荐）<br>
-2.数据预处理
+###### 2.数据预处理
 ```shell
 # 自行下载数据集
 cd RibfracDetection
 vim experiments/rifrac_RetinaNet_exp/configs.py # 修改self.raw_data_dir、self.raw_label_dir为自己的数据路径
 python experiments/rifrac_RetinaNet_exp/preprocessing.py
 ```
-3.运行程序
+###### 3.运行程序
 ```shell
 # 训练
 python exec.py --mode train --exp_source experiments/my_experiment --exp_dir path/to/experiment/directory
 # 推理
 python exec.py --mode test --exp_dir path/to/experiment/directory
 ```
-4.实验记录
+###### 4.实验记录
 
 
 
