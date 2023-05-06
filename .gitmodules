@@ -1,0 +1,3 @@
+[submodule "RibfracDetection"]
+	path = RibfracDetection
+	url = git@github.com:JXQI/RibfracDetection.git
