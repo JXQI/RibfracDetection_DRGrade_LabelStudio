@@ -21,7 +21,7 @@ python setup.py install
 ```shell
 # 自行下载数据集
 cd RibfracDetection
-vim experiments/rifrac_RetinaNet_exp/configs.py 修改self.raw_data_dir、self.raw_label_dir为自己的数据路径
+vim experiments/rifrac_RetinaNet_exp/configs.py # 修改self.raw_data_dir、self.raw_label_dir为自己的数据路径
 python experiments/rifrac_RetinaNet_exp/preprocessing.py
 ```
 3.运行程序
