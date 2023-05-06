@@ -8,7 +8,7 @@
 ##### 论文:<br>
 &emsp;&emsp;[用于CT图像细小骨折检测的全局注意力多任务网络方法](https://docs.qq.com/pdf/DYXpXdlJIaktMWHVR?)<br>
 ##### 复现方式:<br>
-1.环境配置
+###### 1.环境配置
 ```shell 
 git clone git@github.com:BUCT-Vision/RibfracDetection_DRGrade_LabelStudio.git<br>
 cd RibfracDetection<br>
