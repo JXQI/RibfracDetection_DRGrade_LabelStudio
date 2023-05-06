@@ -1,13 +1,14 @@
 #   相关工作介绍
 ## 1.骨折检测相关：  
-#### 代码:<br>
-&emsp;&emsp;RibfracDetection<br>
-#### 数据集:<br>
+#### 代码:
+&emsp;&emsp;RibfracDetection
+#### 数据集:
 &emsp;&emsp;[RibFrac数据集](https://ribfrac.grand-challenge.org/overview/)   或<br>
- &emsp;&emsp;百度网盘：全部文件/1-训练数据/94-其他医学/医学数据Mura/ribfrac (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)<br>
-#### 论文:<br>
+ &emsp;&emsp;百度网盘：全部文件/1-训练数据/94-其他医学/医学数据Mura/ribfrac (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)
+
+#### 论文:
 &emsp;&emsp;[用于CT图像细小骨折检测的全局注意力多任务网络方法](https://docs.qq.com/pdf/DYXpXdlJIaktMWHVR?)<br>
-#### 复现方式:<br>
+#### 复现方式:
 ##### 1.环境配置
 ```shell 
 git clone git@github.com:BUCT-Vision/RibfracDetection_DRGrade_LabelStudio.git<br>
@@ -41,14 +42,15 @@ python exec.py --mode test --exp_dir path/to/experiment/directory
 
 
 ## 2.眼底图像检测和眼底图像分级   
-#### 数据集:<br>
+#### 数据集:
 &emsp;&emsp;[DDR数据集](https://github.com/nkicsl/DDR-dataset)  或<br>
-&emsp;&emsp;百度网盘：全部文件/1-训练数据/94-其他医学/医学数据Mura/DDR dataset (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)<br>
+&emsp;&emsp;百度网盘：全部文件/1-训练数据/94-其他医学/医学数据Mura/DDR dataset (百度网盘：账号 ilydouble@126.com  密码 P@ssw0rd)
+
 #### 论文: 
 &emsp;&emsp;[微小病灶检测及眼底图像分级](https://docs.qq.com/pdf/DYWV1UFNwcFpkYXJz?)  
 ### 2.1 眼底图像病灶检测 
-#### 代码:<br>
-&emsp;&emsp;TOV_mmdetection<br>
+#### 代码:
+&emsp;&emsp;TOV_mmdetection
 
 #### 环境配置：
 
@@ -94,7 +96,7 @@ python my_tools/convert2coco_ma.py image_dir annotation_dir   maskout_dir    out
 python get_patch.py **kargs  # 参数参见程序文件，有详细的注释
 ```
 
-#### 运行方式:<br>
+#### 运行方式:
 
 1. 检测微动脉瘤
 
@@ -116,7 +118,7 @@ python get_patch.py **kargs  # 参数参见程序文件，有详细的注释
 
 
 ### 2.2 眼底图像分级-检测模型+Dpformer<br>
-#### 代码:<br>
+#### 代码:
 &emsp;&emsp;seeing-without-looking-master_new<br>
 
 #### 数据预处理：
